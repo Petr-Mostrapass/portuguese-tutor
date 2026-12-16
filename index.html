@@ -338,7 +338,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 .tabs button[aria-current=page]{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .scrollv{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .wrap{max-width:1180px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 48px}
-@media(max-width:620px){.brand span{display:none}.tabs button{padding:0 10px}}
+@media(max-width:860px){.brand span{display:none}}@media(max-width:620px){.tabs button{padding:0 10px}}@media(max-width:440px){.top{gap:8px;padding:10px 10px}.tabs button{padding:0 8px;font-size:14px}#topSettings{padding:0 10px}}
+.top{flex-wrap:nowrap}
 </style>
 <section id="v-main" class="view" hidden>
   <header class="top">
@@ -348,6 +349,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <button type="button" data-tab="vocab">Словарь</button>
       <button type="button" data-tab="errors">Мои ошибки</button>
     </nav>
+    <button type="button" class="iconbtn" id="topSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Настройки</span></button>
   </header>
 
   <!-- Home -->
@@ -1124,6 +1126,7 @@ function renderMain(){
   for(const p of ['home','vocab','errors'])$('#p-'+p).hidden=p!==tab;
   if(tab==='home')renderHome();else if(tab==='vocab')renderVocab();else renderErrors();
 }
+$('#topSettings').addEventListener('click',()=>openOnb(true));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderMain()}});
 function dueItems(){const t=today();return S.vocab.items.filter(v=>(v.due||t)<=t).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||(a.box||0)-(b.box||0))}
 function renderHome(){
