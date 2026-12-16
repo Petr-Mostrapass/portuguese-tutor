@@ -1220,7 +1220,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.3';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.4';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2640,11 +2640,21 @@ function startLessonDrill(id){
 }
 
 /* ---------- Flashcards ---------- */
-let fc=null;
+let fc=null,fcTimer=null,fcSaid=-1;
+// Auto-read: each new card is spoken once after a short pause (setting saved per learner, on by default).
+const FC_DELAYS=[0,1,2,4];
+function fcDelay(){const d=S.profile?.fcDelay;return d===undefined?1:d}
+function fcSpeakText(t){return String(t).replace(/\s*\(.*?\)\s*/g,' ').replace(/\s*\/\s*/g,'. ').trim()}
+function fcAuto(){
+  clearTimeout(fcTimer);
+  if(!fc||!TTS||fcDelay()===0||fcSaid===fc.i)return;
+  const i=fc.i;
+  fcTimer=setTimeout(()=>{if(cur==='cards'&&fc&&fc.i===i){fcSaid=i;speakId=null;say(fcSpeakText(fc.items[i].pt),readerVoice())}},fcDelay()*1000+300);
+}
 function openCards(id){
   const ls=lessonById(id);if(!ls)return;
   const items=lessonDrillItems(ls);if(!items.length)return;
-  fc={id,items,i:0,flip:false,title:ls.title};show('cards');renderCards();
+  fc={id,items,i:0,flip:false,title:ls.title};fcSaid=-1;show('cards');renderCards();
 }
 function renderCards(){
   const it=fc.items[fc.i];
@@ -2653,20 +2663,23 @@ function renderCards(){
   $('#fcBox').innerHTML=`<p class="muted" style="text-align:center;margin:0 0 10px;font-size:14px">${fc.i+1} из ${fc.items.length} · нажмите на карточку, чтобы ${fc.flip?'скрыть':'увидеть'} перевод</p>
   <div class="fc" id="fcCard" role="button" tabindex="0" aria-label="Перевернуть"><div class="p" lang="pt-PT">${esc(it.pt)}</div>${fc.flip?`<div class="r">${esc(it.ru)}</div>`:'<div class="hint">Вспомните перевод</div>'}</div>
   <div class="fcnav"><button type="button" class="btn ghost" id="fcPrev" ${fc.i?'':'disabled'}>← Назад</button><button type="button" class="btn ghost vo" id="fcSay">${ico('play')}Послушать</button><button type="button" class="btn" id="fcNext">${fc.i+1<fc.items.length?'Дальше →':'Готово'}</button></div>
-  <div class="fcnav"><button type="button" class="chipbtn" id="fcShuffle">Перемешать</button><button type="button" class="chipbtn" id="fcCheck">${ICON.target}Проверить себя</button></div>`;
+  <div class="fcnav"><button type="button" class="chipbtn" id="fcShuffle">Перемешать</button><button type="button" class="chipbtn" id="fcCheck">${ICON.target}Проверить себя</button></div>
+  <div class="fcnav vo" style="align-items:center;gap:8px"><span class="muted" style="font-size:14px">Автоозвучка:</span>${FC_DELAYS.map(d=>`<button type="button" class="chipbtn${fcDelay()===d?' on':''}" data-fcd="${d}" aria-pressed="${fcDelay()===d}">${d?`через ${d} с`:'выкл.'}</button>`).join('')}</div>`;
+  fcAuto();
 }
 $('#fcBox').addEventListener('click',e=>{
   if(!fc)return;
   if(e.target.closest('#fcCard')){fc.flip=!fc.flip;renderCards();return}
-  if(e.target.closest('#fcSay')){speakId=null;say(fc.items[fc.i].pt,readerVoice());return}
+  if(e.target.closest('#fcSay')){clearTimeout(fcTimer);fcSaid=fc.i;speakId=null;say(fcSpeakText(fc.items[fc.i].pt),readerVoice());return}
+  const fd=e.target.closest('[data-fcd]');if(fd){S.profile.fcDelay=+fd.dataset.fcd;save('profile');if(!S.profile.fcDelay)clearTimeout(fcTimer);else fcSaid=-1;renderCards();return}
   if(e.target.closest('#fcPrev')){fc.i=Math.max(0,fc.i-1);fc.flip=false;renderCards();return}
   if(e.target.closest('#fcNext')){if(fc.i+1<fc.items.length){fc.i++;fc.flip=false;renderCards()}else openLessonPage(fc.id);return}
-  if(e.target.closest('#fcShuffle')){fc.items.sort(()=>Math.random()-.5);fc.i=0;fc.flip=false;renderCards();return}
+  if(e.target.closest('#fcShuffle')){fc.items.sort(()=>Math.random()-.5);fc.i=0;fc.flip=false;fcSaid=-1;renderCards();return}
   if(e.target.closest('#fcCheck')){startLessonDrill(fc.id);return}
 });
 $('#fcBox').addEventListener('keydown',e=>{if(fc&&e.target.id==='fcCard'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fc.flip=!fc.flip;renderCards();$('#fcCard').focus()}});
 document.addEventListener('keydown',e=>{if(cur!=='cards'||!fc||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')$('#fcNext')?.click();else if(e.key==='ArrowLeft')$('#fcPrev')?.click()});
-$('#fcBack').addEventListener('click',()=>openLessonPage(fc?.id));
+$('#fcBack').addEventListener('click',()=>{clearTimeout(fcTimer);openLessonPage(fc?.id)});
 
 /* ---------- Upload words from a lesson with a teacher ---------- */
 let up=null;
