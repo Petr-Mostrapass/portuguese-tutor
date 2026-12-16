@@ -1035,6 +1035,7 @@ const PT_AVOID=[
 
 // Phrase lessons built from everyday-phrase guides (European Portuguese only; Brazilian forms moved to PT_AVOID).
 const PHRASE_LESSONS=[
+ {id:'f_daily',title:'15 фраз на каждый день',color:'#0f766e',scene:'Обычный день в Португалии: заходишь в пастелярию, заказываешь, просишь счёт, спрашиваешь про оплату картой и ищешь ближайший банкомат.'},
  {id:'f_greet',title:'Приветствия и прощания',color:'#1f45a8',scene:'Встречаешь знакомую на улице: здороваетесь, спрашиваете, как дела, как семья, и прощаетесь.'},
  {id:'f_polite',title:'Спасибо, извините, не за что',color:'#2f8a5c',scene:'В кафе и в магазине: благодаришь, извиняешься, просишь пропустить, отвечаешь на благодарность.'},
  {id:'f_agree',title:'Согласие, сомнение, возражение',color:'#8a3b6b',scene:'Обсуждаешь с соседом планы на выходные: соглашаешься, сомневаешься, возражаешь.'},
@@ -1042,6 +1043,27 @@ const PHRASE_LESSONS=[
  {id:'f_slang',title:'Разговорные словечки Португалии',color:'#d98a00',scene:'Неформальный разговор с португальским другом в баре: живые разговорные словечки.'}
 ];
 Object.assign(PB,{
+f_daily:[
+  ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро / Добрый день (примерно после 13 ч) / Добрый вечер. Bom dia говорят и при прощании'],
+  ['Desculpe!','Извините! В быстрой речи звучит почти как «шкуп»'],
+  ['Com licença.','Позвольте пройти. / С вашего позволения.'],
+  ['Queria isto, se faz favor.','Мне вот это, пожалуйста. (можно просто показать пальцем)'],
+  ['Queria um bolo de bolacha.','Мне торт из печенья, пожалуйста.'],
+  ['Não faz mal.','Ничего страшного.'],
+  ['Tanto faz.','Без разницы. / Мне всё равно.'],
+  ['A conta, se faz favor.','Счёт, пожалуйста. (в объявлениях «se faz favor» сокращают до s.f.f.)'],
+  ['Posso pagar com cartão?','Можно заплатить картой?'],
+  ['Não temos multibanco.','У нас нет платёжного терминала. (multibanco — и терминал, и банкомат)'],
+  ['Só pode pagar em dinheiro.','Можно платить только наличными.'],
+  ['Posso pagar em dinheiro?','Можно заплатить наличными?'],
+  ['Desculpe, ainda não falo português muito bem.','Извините, я ещё не очень хорошо говорю по-португальски.'],
+  ['Desculpe, não percebi. Pode repetir?','Извините, я не понял. Можете повторить?'],
+  ['Mais devagar, se faz favor.','Помедленнее, пожалуйста.'],
+  ['Onde fica o multibanco mais próximo?','Где ближайший банкомат?'],
+  ['Sempre em frente.','Прямо, всё время вперёд.'],
+  ['À direita. / À esquerda.','Направо (справа). / Налево (слева).'],
+  ['Fica ao lado da farmácia.','Это рядом с аптекой.']
+],
 f_greet:[
   ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро (примерно до 13–14 ч) / Добрый день / Добрый вечер'],
   ['Olá, tudo bem?','Привет, всё хорошо?'],
@@ -1198,7 +1220,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.2';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.3';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
