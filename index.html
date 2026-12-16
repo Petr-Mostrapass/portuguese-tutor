@@ -931,7 +931,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0.3';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0.4';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2227,7 +2227,7 @@ function readSelection(){
 function showSel(){
   const r=readSelection();if(!r){hideSel();return}
   if(sel.el&&!sel.el.hidden&&r.text===sel.text)return;
-  sel.text=r.text;sel.ctx=r.ctx;sel.tr=trCache.get(r.text.toLowerCase())||null;sel.loading=false;
+  sel.text=r.text;sel.ctx=r.ctx;sel.tr=trCache.get(r.text.toLowerCase()+'|'+r.ctx.toLowerCase())||null;sel.loading=false;
   renderSel();
   const el=selMenuEl();el.hidden=false;
   const w=el.offsetWidth,h=el.offsetHeight,vw=innerWidth,vh=innerHeight;
@@ -2239,24 +2239,26 @@ function inVocab(t){return S.vocab.items.some(v=>v.pt.toLowerCase()===t.toLowerC
 function renderSel(){
   const el=selMenuEl();const has=inVocab(sel.text);
   el.innerHTML=`<div class="ph" lang="pt-PT">«${esc(sel.text)}»</div>
-  ${sel.tr?`<div class="tr"><b>${esc(sel.tr.ru)}</b>${sel.tr.base&&sel.tr.base.toLowerCase()!==sel.text.toLowerCase()?`<small>Словарная форма: <span lang="pt-PT">${esc(sel.tr.base)}</span></small>`:''}${sel.tr.note?`<small>${esc(sel.tr.note)}</small>`:''}</div>`:sel.err?`<div class="tr"><small>${esc(sel.err)}</small></div>`:''}
+  ${sel.tr?`<div class="tr"><b>${esc(sel.tr.ru)}</b>${sel.tr.base&&sel.tr.base.toLowerCase()!==sel.text.toLowerCase()?`<small>Словарная форма: <span lang="pt-PT">${esc(sel.tr.base)}</span></small>`:''}${sel.tr.note?`<small>${esc(sel.tr.note)}</small>`:''}${sel.tr.sent?`<small>В предложении: ${esc(sel.tr.sent)}</small>`:''}</div>`:sel.err?`<div class="tr"><small>${esc(sel.err)}</small></div>`:''}
   <div class="row">${sel.tr?'':`<button type="button" class="chipbtn" data-s="tr" ${sel.loading?'disabled':''}>${sel.loading?'<span class="dots"><i></i><i></i><i></i></span>':ICON.tr}Перевести</button>`}<button type="button" class="chipbtn${has?' on':''}" data-s="add" ${has||sel.loading?'disabled':''}>${has?ICON.check+'В словаре':ICON.plus+'В словарь'}</button>${TTS?`<button type="button" class="chipbtn" data-s="say">${ICON.play}Послушать</button>`:''}</div>`;
 }
 // A Russian word written with a mix of Cyrillic and Latin letters ("Эnliptическая") is a model glitch.
 const mixedScript=t=>String(t||'').split(/[^A-Za-zА-Яа-яЁё]+/).some(w=>/[A-Za-z]/.test(w)&&/[А-Яа-яЁё]/.test(w));
 async function translateSel(){
-  const key=sel.text.toLowerCase();
+  const key=sel.text.toLowerCase()+'|'+sel.ctx.toLowerCase();
   if(trCache.has(key)){sel.tr=trCache.get(key);return sel.tr}
   const sample=await getSample();if(!sample)throw{code:'no_sample'};
-  const prompt=`Translate a European Portuguese (PT-PT) word or phrase into Russian for a learner.
-Phrase: "${sel.text}"
-Context sentence: "${sel.ctx}"
-Write Russian in Cyrillic letters only (Portuguese words may stay in Latin letters, in quotes). The note must be about this phrase only and must not mention words that are not in it.
-Reply with only JSON: {"ru":"a short Russian translation that fits this context","base":"the dictionary form if it is a single inflected word (verb infinitive, masculine singular), else empty","note":"one short helpful note in Russian (e.g. the tense or a PT-PT nuance), or empty"}`;
-  const ask=async tier=>{const r=await sample.json(prompt,{modelTier:tier,cache:false});return {ru:String(r?.ru||'').trim(),base:String(r?.base||'').trim(),note:String(r?.note||'').trim()}};
+  const whole=norm(sel.text)===norm(sel.ctx);
+  const prompt=`A learner of European Portuguese (PT-PT) selected some words in a text and wants their Russian translation.
+Selected words: "${sel.text}"
+The sentence they come from: "${sel.ctx}"
+Translate ONLY the selected words, not the whole sentence: the sentence is there only to pick the right meaning. Example: selected "Quer também" in "Quer também tomates?" → "хотите также". Keep the translation as short as the selection.
+Write Russian in Cyrillic letters only (Portuguese words may stay in Latin letters, in quotes). The note must be about the selected words only.
+Reply with only JSON: {"ru":"Russian translation of the selected words only","base":"the dictionary form if the selection is a single inflected word (verb infinitive, masculine singular), else empty","note":"one short helpful note in Russian about the selected words (e.g. the tense or a PT-PT nuance), or empty","sentence_ru":"${whole?'empty':'Russian translation of the whole sentence'}"}`;
+  const ask=async tier=>{const r=await sample.json(prompt,{modelTier:tier,cache:false});return {ru:String(r?.ru||'').trim(),base:String(r?.base||'').trim(),note:String(r?.note||'').trim(),sent:whole?'':String(r?.sentence_ru||'').trim()}};
   let tr=await ask('quick');
   if(!tr.ru||mixedScript(tr.ru)||mixedScript(tr.note)){try{tr=await ask('default')}catch(e){}}
-  if(mixedScript(tr.note))tr.note='';
+  if(mixedScript(tr.note))tr.note='';if(mixedScript(tr.sent))tr.sent='';
   if(!tr.ru||mixedScript(tr.ru))throw{code:'invalid_json'};
   trCache.set(key,tr);return tr;
 }
