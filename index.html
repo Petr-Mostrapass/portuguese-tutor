@@ -1086,7 +1086,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.0';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.0.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2639,15 +2639,15 @@ function renderGrammar(){
   const v=gsel.verb;
   const chip=x=>`<button type="button" class="chipbtn${x===v?' on':''}" data-gv="${esc(x)}">${esc(x)}</button>`;
   $('#gramBox').innerHTML=`<div class="sec-h"><h2>Грамматика: спряжение глаголов</h2></div>
-  <p class="muted" style="margin:-6px 0 16px;font-size:15px">Три главных времени разговорного португальского. Выберите глагол, чтобы увидеть все формы, — нажмите на форму, чтобы её услышать. Внизу — проверка знаний.</p>
-  <div class="acts3" style="margin-bottom:20px">${TENSES.map(t=>`<div class="act" style="cursor:default"><b>${t.pt}</b><span style="color:var(--pri);font-weight:600">${t.ru}</span><span>${esc(t.use)}</span></div>`).join('')}</div>
+  <p class="muted" style="margin:-6px 0 16px;font-size:15px">Три главных времени разговорного португальского. Выберите глагол — ниже появится таблица его форм; нажмите на форму, чтобы её услышать. Под таблицей — пояснения к временам и проверка знаний.</p>
+  <h3 style="font-size:16px;margin:8px 0">Неправильные глаголы</h3><div class="lchips" style="margin:0 0 12px">${irr.map(chip).join('')}</div>
+  <h3 style="font-size:16px;margin:8px 0">Правильные глаголы <span class="muted" style="font-weight:400">— образцы -ar, -er, -ir</span></h3><div class="lchips" style="margin:0 0 16px">${reg.map(chip).join('')}</div>
   <div class="today">
     <div class="th"><h2>Глагол: <span lang="pt-PT">${esc(v)}</span> <span class="muted" style="font-weight:400;font-size:16px">— ${esc(verbRu(v))}${IRREG[v]?' · неправильный':' · правильный'}</span></h2></div>
     <div class="scroll"><table class="ctab"><thead><tr><th></th>${TENSES.map(t=>`<th>${t.pt}</th>`).join('')}</tr></thead><tbody>${PERSONS.map((p,i)=>`<tr><th lang="pt-PT">${p.pt}<small>${p.ru}</small></th>${TENSES.map(t=>{const f=conjugate(v,t.id)[i];return `<td><button type="button" class="cf vo-any" data-cf="${esc(p.pt.split(' / ')[0]+' '+f)}" lang="pt-PT">${esc(f)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted" style="font-size:14px;margin:10px 0 0">${IRREG[v]?'Формы, которые отличаются от правил, нужно просто запомнить.':`Правильный глагол на -${v.slice(-2)}: по этому образцу спрягаются все такие глаголы.`} В Португалии вместо «vós» говорят «vocês».</p>
   </div>
-  <h3 style="font-size:16px;margin:8px 0">Неправильные глаголы</h3><div class="lchips" style="margin:0 0 12px">${irr.map(chip).join('')}</div>
-  <h3 style="font-size:16px;margin:8px 0">Правильные глаголы <span class="muted" style="font-weight:400">— образцы -ar, -er, -ir</span></h3><div class="lchips" style="margin:0 0 20px">${reg.map(chip).join('')}</div>
+  <div class="acts3" style="margin-bottom:20px">${TENSES.map(t=>`<div class="act" style="cursor:default"><b>${t.pt}</b><span style="color:var(--pri);font-weight:600">${t.ru}</span><span>${esc(t.use)}</span></div>`).join('')}</div>
   <div class="today"><div class="th"><h2>Проверить себя</h2></div>
     <p class="muted" style="margin:-6px 0 10px;font-size:14px">10 вопросов: программа называет глагол, лицо и время — вы пишете форму. Ошибки попадут в «Мои ошибки».</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><b style="font-size:14px;margin-right:4px">Времена:</b>${TENSES.map(t=>`<button type="button" class="chipbtn${gsel.tenses.includes(t.id)?' on':''}" data-gt="${t.id}" aria-pressed="${gsel.tenses.includes(t.id)}">${t.pt}</button>`).join('')}</div>
