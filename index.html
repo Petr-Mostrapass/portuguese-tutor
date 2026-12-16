@@ -204,6 +204,12 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-break:normal;hyphens:none}
 [hidden]{display:none!important}
+.selmenu{position:fixed;z-index:60;background:var(--surf);color:var(--ink);border-radius:14px;box-shadow:0 10px 34px rgb(15 26 56/.28);padding:8px;display:flex;flex-direction:column;gap:6px;max-width:min(340px,92vw);animation:fade .15s ease}
+.selmenu .row{display:flex;gap:6px;flex-wrap:wrap}
+.selmenu .tr{padding:4px 6px 2px;font-size:15px;line-height:1.4}
+.selmenu .tr b{display:block;font-size:17px}
+.selmenu .tr small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.selmenu .ph{font-size:13px;color:var(--mut);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ver{margin:28px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 :root:not(.sa) .sa-only{display:none!important}.sa .cl-only{display:none!important}
 #app{height:100dvh;display:flex;flex-direction:column}
@@ -494,7 +500,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 .qmark{font-size:13px;color:var(--mut);text-align:right;margin-top:-6px}
 .av.talk{box-shadow:0 0 0 3px var(--acc),0 0 22px 6px rgb(246 194 28/.55);animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 3px var(--acc),0 0 10px 2px rgb(246 194 28/.3)}}
-@media(max-width:760px){.lbl{display:none}.who span{display:none}}
+@media(max-width:1040px){.lhead .lbl{display:none}}@media(max-width:760px){.lbl{display:none}.who span{display:none}}
 @media(max-width:560px){.seg .s1{display:none}.seg .s2{display:inline}.fin-l{display:none}}
 #conv{overflow-y:auto;overflow-x:hidden;position:relative;scroll-behavior:smooth}
 .convin{max-width:780px;margin:0 auto;padding:20px clamp(12px,2.5vw,24px) 28px;display:flex;flex-direction:column;gap:14px}
@@ -693,7 +699,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <script>
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.5';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='1.6';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1234,7 +1240,7 @@ function renderVocab(){
   const items=[...S.vocab.items].reverse();
   $('#quizBtn').hidden=!items.length;
   const t=today();
-  $('#vocabList').innerHTML=items.length?items.map(v=>`<div class="vrow" data-id="${esc(v.id)}"><div><div class="pt" lang="pt-PT">${esc(v.pt)}</div><div class="ru">${esc(v.ru)}${(v.box||0)>=4?' · <span style="color:var(--good)">выучено</span>':(v.due||t)<=t?' · пора повторить':''}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(v.pt)}" aria-label="Послушать">${ICON.play}<span>Послушать</span></button><button type="button" class="chipbtn" data-del="${esc(v.id)}" aria-label="Удалить">${ICON.del}</button></div></div>`).join(''):`<div class="empty"><b>Словарь пока пуст</b>После каждого урока сюда попадут 3–5 полезных фраз. Подсказки репетитора и удачные варианты можно добавлять кнопкой «В словарь».</div>`;
+  $('#vocabList').innerHTML=items.length?items.map(v=>`<div class="vrow" data-id="${esc(v.id)}"><div><div class="pt" lang="pt-PT">${esc(v.pt)}</div><div class="ru">${esc(v.ru)}${v.ctx?` · <span lang="pt-PT" style="font-style:italic">${esc(v.ctx.length>70?v.ctx.slice(0,70)+'…':v.ctx)}</span>`:''}${(v.box||0)>=4?' · <span style="color:var(--good)">выучено</span>':(v.due||t)<=t?' · пора повторить':''}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(v.pt)}" aria-label="Послушать">${ICON.play}<span>Послушать</span></button><button type="button" class="chipbtn" data-del="${esc(v.id)}" aria-label="Удалить">${ICON.del}</button></div></div>`).join(''):`<div class="empty"><b>Словарь пока пуст</b>После каждого урока сюда попадут 3–5 полезных фраз. Подсказки репетитора и удачные варианты можно добавлять кнопкой «В словарь».</div>`;
 }
 $('#quizBtn').addEventListener('click',()=>{const on=$('#quizBtn').getAttribute('aria-pressed')!=='true';$('#quizBtn').setAttribute('aria-pressed',on);$('#quizBtn').classList.toggle('on',on);$('#vocabList').classList.toggle('quiz',on);$('#quizBtn').textContent=on?'Показать всё':'Проверить себя'});
 $('#vocabList').addEventListener('click',e=>{
@@ -1811,6 +1817,83 @@ $('#listenBox').addEventListener('click',e=>{
     renderListen()}
 });
 
+/* ---------- Selection menu: translate / add to vocabulary ---------- */
+const sel={el:null,text:'',ctx:'',tr:null,loading:false,timer:null};
+const trCache=new Map();
+function selMenuEl(){
+  if(!sel.el){
+    sel.el=document.createElement('div');sel.el.className='selmenu';sel.el.hidden=true;sel.el.setAttribute('role','dialog');sel.el.setAttribute('aria-label','Выделенный текст');
+    sel.el.addEventListener('mousedown',e=>e.preventDefault()); // keep the selection
+    sel.el.addEventListener('click',onSelMenuClick);
+    document.body.appendChild(sel.el);
+  }
+  return sel.el;
+}
+function hideSel(){if(sel.el&&!sel.el.hidden){sel.el.hidden=true;sel.text=''}}
+function readSelection(){
+  const s=window.getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;
+  const text=s.toString().replace(/\s+/g,' ').trim();
+  if(!text||text.length>120||!/[a-zà-ú]/i.test(text))return null;
+  const node=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);
+  if(!node||node.closest('input,textarea,.selmenu'))return null;
+  const host=node.closest('[lang="pt-PT"]');if(!host)return null;
+  const rect=s.getRangeAt(0).getBoundingClientRect();if(!rect.width&&!rect.height)return null;
+  return {text,ctx:host.textContent.replace(/\s+/g,' ').trim().slice(0,300),rect};
+}
+function showSel(){
+  const r=readSelection();if(!r){hideSel();return}
+  if(sel.el&&!sel.el.hidden&&r.text===sel.text)return;
+  sel.text=r.text;sel.ctx=r.ctx;sel.tr=trCache.get(r.text.toLowerCase())||null;sel.loading=false;
+  renderSel();
+  const el=selMenuEl();el.hidden=false;
+  const w=el.offsetWidth,h=el.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let top=r.rect.top-h-8;if(top<8)top=Math.min(vh-h-8,r.rect.bottom+8);
+  let left=r.rect.left+r.rect.width/2-w/2;left=Math.max(8,Math.min(vw-w-8,left));
+  el.style.top=top+'px';el.style.left=left+'px';
+}
+function inVocab(t){return S.vocab.items.some(v=>v.pt.toLowerCase()===t.toLowerCase())}
+function renderSel(){
+  const el=selMenuEl();const has=inVocab(sel.text);
+  el.innerHTML=`<div class="ph" lang="pt-PT">«${esc(sel.text)}»</div>
+  ${sel.tr?`<div class="tr"><b>${esc(sel.tr.ru)}</b>${sel.tr.base&&sel.tr.base.toLowerCase()!==sel.text.toLowerCase()?`<small>Словарная форма: <span lang="pt-PT">${esc(sel.tr.base)}</span></small>`:''}${sel.tr.note?`<small>${esc(sel.tr.note)}</small>`:''}</div>`:sel.err?`<div class="tr"><small>${esc(sel.err)}</small></div>`:''}
+  <div class="row">${sel.tr?'':`<button type="button" class="chipbtn" data-s="tr" ${sel.loading?'disabled':''}>${sel.loading?'<span class="dots"><i></i><i></i><i></i></span>':ICON.tr}Перевести</button>`}<button type="button" class="chipbtn${has?' on':''}" data-s="add" ${has||sel.loading?'disabled':''}>${has?ICON.check+'В словаре':ICON.plus+'В словарь'}</button>${TTS?`<button type="button" class="chipbtn" data-s="say">${ICON.play}Послушать</button>`:''}</div>`;
+}
+async function translateSel(){
+  const key=sel.text.toLowerCase();
+  if(trCache.has(key)){sel.tr=trCache.get(key);return sel.tr}
+  const sample=await getSample();if(!sample)throw{code:'no_sample'};
+  const r=await sample.json(`Translate a European Portuguese (PT-PT) word or phrase into Russian for a learner.
+Phrase: "${sel.text}"
+Context sentence: "${sel.ctx}"
+Reply with only JSON: {"ru":"a short Russian translation that fits this context","base":"the dictionary form if it is a single inflected word (verb infinitive, masculine singular), else empty","note":"one short helpful note in Russian (e.g. the tense or a PT-PT nuance), or empty"}`,{modelTier:'quick',cache:true});
+  const tr={ru:String(r?.ru||'').trim(),base:String(r?.base||'').trim(),note:String(r?.note||'').trim()};
+  if(!tr.ru)throw{code:'invalid_json'};
+  trCache.set(key,tr);return tr;
+}
+async function onSelMenuClick(e){
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const act=b.dataset.s;const text=sel.text;
+  if(act==='say'){speakId=null;say(text,'buttery');return}
+  if(sel.loading)return;
+  sel.loading=true;sel.err='';renderSel();
+  try{
+    const tr=await translateSel();
+    if(sel.text!==text)return;
+    sel.tr=tr;
+    if(act==='add'){
+      const t=text;
+      addVocab(t,tr.ru+(tr.base&&tr.base.toLowerCase()!==t.toLowerCase()?` (${tr.base})`:''));
+      const v=S.vocab.items.find(x=>x.pt.toLowerCase()===t.toLowerCase());if(v&&!v.ctx){v.ctx=sel.ctx;save('vocab')}
+      if(cur==='main'&&tab==='vocab')renderVocab();
+    }
+  }catch(err){if(sel.text===text)sel.err=errText(err)}
+  sel.loading=false;if(sel.text===text)renderSel();
+}
+document.addEventListener('mouseup',e=>{if(e.target.closest&&e.target.closest('.selmenu'))return;setTimeout(showSel,10)});
+document.addEventListener('selectionchange',()=>{clearTimeout(sel.timer);sel.timer=setTimeout(()=>{const r=readSelection();if(!r)hideSel();else if(matchMedia('(pointer:coarse)').matches)showSel()},350)});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.selmenu'))hideSel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel.el&&!sel.el.hidden){e.preventDefault();hideSel()}});
+document.addEventListener('scroll',hideSel,true);
 /* ---------- Version ---------- */
 (function(){
   const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
