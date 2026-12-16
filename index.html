@@ -337,6 +337,11 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
         <label class="tgl"><input type="checkbox" id="setListen"> Сначала на слух — текст репетитора скрыт, пока вы его не откроете</label>
         <label class="tgl"><input type="checkbox" id="setQuiet"> Без перебиваний — разбор ошибок только в итоге урока</label>
       </div>
+      <div class="miccheck" style="margin-top:10px"><span style="font-size:15px;font-weight:600">Длина разговора:</span>
+        <label class="tgl"><input type="radio" name="slen" value="short"> короткий (~6 фраз)</label>
+        <label class="tgl"><input type="radio" name="slen" value="normal" checked> обычный (~10)</label>
+        <label class="tgl"><input type="radio" name="slen" value="long"> длинный (~16)</label>
+      </div>
       <h2>7. Голос для словаря и повторения</h2>
       <div class="miccheck">
         <label class="tgl"><input type="radio" name="rv" value="f" checked> Женский</label>
@@ -581,6 +586,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .typing .bub{display:inline-flex;align-items:center;gap:10px;color:var(--mut);font-size:15px;width:max-content;max-width:100%}
+.endcard{display:flex;flex-direction:column;gap:6px;background:var(--goodbg);border-radius:16px;padding:14px 16px;animation:fade .35s ease}.endcard b{font-size:17px}.endcard span{font-size:15px}.endcard .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .tfail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--badbg);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:15px}
 .dock{background:var(--surf);border-top:1px solid var(--line);padding:10px clamp(12px,2.5vw,24px) 14px}
 .dockin{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
@@ -623,6 +629,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <div class="pop" id="modesPop" hidden>
         <label class="tgl"><input type="checkbox" id="mListen"> <span><b>Сначала на слух</b><small>Текст реплики скрыт, пока вы его не откроете или не ответите</small></span></label>
         <label class="tgl"><input type="checkbox" id="mQuiet"> <span><b>Без перебиваний</b><small>Разбор ошибок — только в итоге урока</small></span></label>
+        <div style="border-top:1px solid var(--line);padding-top:8px"><b style="font-size:15px">Длина разговора</b><small style="display:block;color:var(--mut);font-size:13px">Сколько примерно ваших фраз до развязки сцены</small>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px"><label class="tgl"><input type="radio" name="mlen" value="short"> ~6</label><label class="tgl"><input type="radio" name="mlen" value="normal"> ~10</label><label class="tgl"><input type="radio" name="mlen" value="long"> ~16</label></div></div>
       </div>
     </div>
     <button type="button" class="btn sm" id="finishBtn"><span class="fin-l">Закончить урок</span><span class="s-fin">Готово</span></button>
@@ -932,7 +940,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0.6';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1233,6 +1241,8 @@ function onTts({state}){
   refreshMicUi();
 }
 // Voice for words and phrases read outside the role-play (vocabulary, drills, summary, selection menu).
+const LEN={short:6,normal:10,long:16};
+function lessonTarget(L){return L.target||LEN[S.profile?.lessonLen||'normal']||10}
 function readerVoice(){return S.profile?.readerVoice==='m'?'buttery':'airy'}
 function sayMsg(id,text){speakId=id;say(text)}
 function refreshVoiceUi(){document.body.classList.toggle('no-tts',!TTS);$('#speedSeg').hidden=!TTS}
@@ -1316,7 +1326,7 @@ function openOnb(edit){
   if(edit&&many){delArmed=false;$('#delBtn').textContent=`Удалить ученика «${pName(REG.list.find(x=>x.id===PID))}»`;$('#delSt').textContent=''}
   $('#onbStart').textContent=edit?'Сохранить':'Начать';
   $('#setExtra').hidden=!edit;$('#verSet').hidden=!edit;$('#onbCancel').hidden=!(edit||(REG.list.length>1&&!p.onboarded));$('#onbCancel').textContent=edit?'Отмена':'Назад';
-  if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;document.querySelectorAll('[name=rv]').forEach(r=>{r.checked=r.value===(p.readerVoice||'f')});$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
+  if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;document.querySelectorAll('[name=rv]').forEach(r=>{r.checked=r.value===(p.readerVoice||'f')});document.querySelectorAll('[name=slen]').forEach(r=>{r.checked=r.value===(p.lessonLen||'normal')});$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
   $('#impBox').hidden=true;$('#expSt').textContent='Словарь, ошибки, уровень и серия дней — чтобы перенести их в отдельную программу или на телефон.';
   if(SA){$('#keyIn').value='';const k=SAX.cfg.key;keySt(k?`Ключ сохранён (…${k.slice(-4)}). Чтобы заменить, вставьте новый.`:'Без ключа репетитор не сможет отвечать.',k?'ok':'muted')}
   renderOnb();show('onb');refreshOnbMic();
@@ -1424,7 +1434,7 @@ $('#onbStart').addEventListener('click',()=>{
   const p=S.profile||{streak:0,lastDay:null,lessonsDone:0,history:[],speed:'normal'};
   p.level=onb.level;p.goal=onb.goal;if(onb.mic)p.mic=onb.mic;p.onboarded=true;p.name=$('#nameIn').value.trim().slice(0,30);
   if(onbEditing){
-    p.dailyGoal=onb.dg;p.listenFirst=$('#setListen').checked;p.readerVoice=document.querySelector('[name=rv]:checked')?.value||'f';p.quiet=$('#setQuiet').checked;
+    p.dailyGoal=onb.dg;p.listenFirst=$('#setListen').checked;p.readerVoice=document.querySelector('[name=rv]:checked')?.value||'f';p.lessonLen=document.querySelector('[name=slen]:checked')?.value||'normal';p.quiet=$('#setQuiet').checked;
     const want=$('#remOn').checked?($('#remAt').value||'11:00'):'';
     p.remindAt=want;
     if(want&&DESK?.notification)DESK.permissions.request(['notifications']).catch(()=>{});
@@ -1634,11 +1644,12 @@ $('#phrSheet').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#phrSheet').hidden){e.preventDefault();closePhr()}});
 /* modes popover */
 function closeModes(){const p=$('#modesPop');if(p&&!p.hidden){p.hidden=true;$('#modesBtn').setAttribute('aria-expanded','false')}}
-$('#modesBtn').addEventListener('click',e=>{e.stopPropagation();const p=$('#modesPop');p.hidden=!p.hidden;$('#modesBtn').setAttribute('aria-expanded',String(!p.hidden));$('#mListen').checked=!!S.profile?.listenFirst;$('#mQuiet').checked=!!S.profile?.quiet});
+$('#modesBtn').addEventListener('click',e=>{e.stopPropagation();const p=$('#modesPop');p.hidden=!p.hidden;$('#modesBtn').setAttribute('aria-expanded',String(!p.hidden));$('#mListen').checked=!!S.profile?.listenFirst;$('#mQuiet').checked=!!S.profile?.quiet;document.querySelectorAll('[name=mlen]').forEach(r=>{r.checked=r.value===(S.profile?.lessonLen||'normal')})});
 document.addEventListener('click',e=>{if(!e.target.closest('.modes'))closeModes()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modesPop').hidden){e.preventDefault();closeModes()}});
 $('#mListen').addEventListener('change',e=>{S.profile.listenFirst=e.target.checked;save('profile');renderConvKeep()});
 $('#mQuiet').addEventListener('change',e=>{S.profile.quiet=e.target.checked;save('profile');renderConvKeep()});
+$('#modesPop').addEventListener('change',e=>{if(e.target.name==='mlen'){S.profile.lessonLen=e.target.value;save('profile')}});
 
 function shadowHtml(m,key){
   const sh=m.sh;if(!sh||sh.key!==key)return '';
@@ -1689,6 +1700,7 @@ function convHtml(){
   let h=L.msgs.map(m=>msgHtml(m,L)).join('');
   if(busy)h+=`<div class="msg t typing"><div class="av">${face(L.sit)}</div><div class="bub"><span class="dots"><i></i><i></i><i></i></span>${esc(L.name||'Собеседник')} думает…</div></div>`;
   if(tErr)h+=`<div class="tfail"><span>${esc(tErr)}</span><button type="button" class="btn sm" data-act="retryT">Повторить</button></div>`;
+  if(L.ended&&!busy&&!tErr)h+=`<div class="endcard"><b>Сцена закончилась</b><span>Отличная работа! Посмотрите разбор и полезные фразы — или продолжите разговор, если хочется ещё.</span><div class="tools"><button type="button" class="btn sm" data-act="finish">Посмотреть итог урока</button><button type="button" class="btn sm ghost" data-act="more">Продолжить разговор</button></div></div>`;
   if(dictActive&&dictTarget==='lesson')h+=`<div class="msg u live" id="live">${esc(liveText()||'Говорите…')}</div>`;
   return h;
 }
@@ -1744,6 +1756,8 @@ $('#convIn').addEventListener('click',e=>{
     case 'rep':sayMsg(m.id,m.pt);break;
     case 'retryAn':analyze(m);break;
     case 'retryT':tErr=null;tutorTurn();break;
+    case 'finish':finishLesson();break;
+    case 'more':L.ended=false;L.target=L.msgs.filter(x=>x.role==='u').length+Math.ceil(lessonTarget(L)/2);save('lesson');tutorTurn();break;
   }
 });
 function addVocab(pt,ru){
@@ -1789,6 +1803,7 @@ function sendUser(text){
   if(TTS&&speaking)TTS.stop().catch(()=>{});
   tErr=null;
   for(const x of L.msgs)if(x.role==='t')x.revealed=true;
+  if(L.ended){L.ended=false;L.target=L.msgs.filter(x=>x.role==='u').length+1+Math.ceil(lessonTarget(L)/2)}
   const m={id:uid(),role:'u',text,anStatus:'loading',an:null};
   L.msgs.push(m);addActivity(1);save('lesson');
   const ap=analyze(m);tutorTurn(ap);
@@ -1820,16 +1835,21 @@ function tutorPrompt(L){
   const who=s?`Character: ${s.en}
 ${scenePhrases(s.id)}`:`The learner described the situation (in Russian): "${L.custom}". Invent a fitting Portuguese character for it (Portuguese first name, a role that fits the scene) and play them.${L.name?` You are ${L.name} (${L.role}).`:''}`;
   const hist=transcript(L,24);
+  const n=L.msgs.filter(m=>m.role==='u').length,T=lessonTarget(L);
+  const arc=n>=T?`The scene has run its course (${n} learner turns). END IT NOW with a natural closing line (thanks, goodbye, see you), no new question, and set "end": true.`
+    :n>=T-2?`The scene is close to its natural end (${n} of about ${T} learner turns): start wrapping up (e.g. paying, agreeing on the next step, saying goodbye). Set "end": true only on the closing line itself.`
+    :`The whole scene should take about ${T} learner turns (now ${n}); move it forward step by step towards a natural ending, do not repeat the same kind of question. "end" is false.`;
   return `You play a character in a spoken role-play that helps a Russian speaker practise European Portuguese (Portugal).
 ${who}
 Rules:
 - ${PTPT_FULL}${S.profile?.name?`\n- The learner's name is ${S.profile.name}. You may use it naturally now and then.`:''}
 - Learner level ${l.id} (${l.en}). Match it.
-- One or two short sentences per turn. Stay in character, keep the scene moving, and ALWAYS end with a question the learner can answer.
+- One or two short sentences per turn. Stay in character and keep the scene moving like a real conversation: react to what the learner said, sometimes comment, offer something or tell a small detail, not only ask. Unless you are ending the scene, always leave the learner something clear to answer (usually a question).
+- ${arc}
 - Never correct or mention the learner's mistakes, never switch to Russian or English, never say you are an AI or a teacher. If the learner writes in Russian or mixes languages, understand it and reply naturally in simple Portuguese.
 ${errs?`- The learner often gets these wrong. Without saying so, ask questions whose natural answer needs these structures:\n${errs}\n`:''}${hist?`Conversation so far:\n${hist}\n\nWrite your next turn.`:'Open the conversation with a natural greeting and a first question.'}
 Reply with only JSON:
-{"pt":"your line in PT-PT","ru":"Russian translation of your line","hint_pt":"a short natural answer the learner could give, at level ${l.id}","hint_ru":"Russian translation of hint_pt"${!s&&first?',"name":"character first name","role_ru":"character role in Russian, 2-4 words"':''}}`;
+{"pt":"your line in PT-PT","ru":"Russian translation of your line","end":false,"hint_pt":"a short natural answer the learner could give, at level ${l.id} (if you end the scene: a natural goodbye)","hint_ru":"Russian translation of hint_pt"${!s&&first?',"name":"character first name","role_ru":"character role in Russian, 2-4 words"':''}}`;
 }
 async function tutorTurn(waitFor){
   const L=S.lesson.lesson;if(!L)return;
@@ -1846,6 +1866,8 @@ async function tutorTurn(waitFor){
     const pt=String(r?.pt||'').trim();if(!pt)throw{code:'invalid_json'};
     if(!sitById(L.sit)&&r.name&&!L.name){L.name=String(r.name).slice(0,40);L.role=String(r.role_ru||'').slice(0,60);$('#hName').textContent=L.name;$('#hRole').textContent=L.role||L.custom}
     const m={id:uid(),role:'t',pt,ru:String(r.ru||''),hint_pt:String(r.hint_pt||''),hint_ru:String(r.hint_ru||'')};
+    const nU=L.msgs.filter(x=>x.role==='u').length;
+    if(r.end===true||nU>=lessonTarget(L)+3){m.end=true;L.ended=true}
     L.msgs.push(m);save('lesson');
     busy=false;renderConv();refreshMicUi();
     if(cur==='lesson'&&!dictActive)sayMsg(m.id,m.pt);
