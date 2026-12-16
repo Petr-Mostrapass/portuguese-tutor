@@ -931,7 +931,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1550,7 +1550,7 @@ function renderHome(){
   $('#todayBox').innerHTML=`<div class="today"><div class="th"><h2>Сегодня</h2><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${n}"><i style="width:${pct}%"></i></div><span class="tg">${n>=g?'Цель дня выполнена!':`${n} из ${g} ${plural(g,['фразы','фраз','фраз'])}`}</span></div>
   <div class="acts3">
     <button type="button" class="act" data-go="review" ${voc?'':'disabled'}><span class="ic">${ICON.cards}</span><b>Повторение словаря</b><span>${!voc?'Словарь пока пуст — фразы появятся после урока':due?`${due} ${plural(due,['фраза ждёт','фразы ждут','фраз ждут'])} повторения`:'На сегодня всё повторено. Можно повторить ещё раз'}</span></button>
-    <button type="button" class="act" data-go="listen"><span class="ic">${ICON.ear}</span><b>Аудирование</b><span>Короткий диалог на слух и 3 вопроса на понимание</span></button>
+    <button type="button" class="act" data-go="listen"><span class="ic">${ICON.ear}</span><b>Аудирование</b><span>Короткий диалог на слух и 3 вопроса${S.listen.items.length?` · сохранено ${S.listen.items.length} ${plural(S.listen.items.length,['диалог','диалога','диалогов'])} в «Мои диалоги»`:''}</span></button>
     <button type="button" class="act" data-go="errdrill" ${te?'':'disabled'}><span class="ic">${ICON.target}</span><b>Тренировка ошибки</b><span>${te?`5 фраз на «${esc(te.rule)}»`:'Появится, когда накопятся ошибки'}</span></button>
   </div></div>`;
   if(te&&done>0){
@@ -2115,7 +2115,7 @@ const MAX_DIALOGS=40;
 function dScore(it){const q=it.questions||[];const n=Object.keys(it.ans||{}).length;return n<q.length?null:q.filter((x,i)=>it.ans[i]===x.answer).length}
 function savedDialogsHtml(){
   const items=S.listen.items;
-  if(!items.length)return '';
+  if(!items.length)return `<p class="muted" style="font-size:14px;margin:14px 4px 0">Здесь появится список «Мои диалоги»: каждый новый диалог сохраняется, и к нему можно вернуться.</p>`;
   const M=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   return `<div class="dcard" style="margin-top:16px"><h2 style="font-size:20px;margin-bottom:4px">Мои диалоги</h2><p class="muted" style="margin:0 0 10px;font-size:14px">Сохраняются последние ${MAX_DIALOGS}. Возвращайтесь к ним, пока не начнёте понимать на слух без текста.</p>
   <div class="dlist">${items.map(it=>{const d=new Date(it.created);const sc=dScore(it);const sit=sitById(it.sit);
