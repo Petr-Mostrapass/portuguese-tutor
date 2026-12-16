@@ -739,7 +739,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <script>
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.9';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='1.9.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1589,7 +1589,7 @@ function errText(e){
   return 'Claude не ответил. Проверьте интернет и нажмите «Повторить».';
 }
 function transcript(L,limit){return L.msgs.slice(-limit).map(m=>m.role==='t'?`${L.name||'Character'}: ${m.pt}`:`Learner: ${m.text}`).join('\n')}
-const PTPT='Use only European Portuguese as spoken in Portugal (PT-PT), never Brazilian forms: "estar a + infinitivo" (not gerund), "tu" between friends, polite service talk with "o senhor / a senhora" or the verb alone, PT vocabulary (pequeno-almoço, comboio, autocarro, telemóvel, casa de banho, sumo, fixe, bica, galão, frigorífico, ecrã).';
+const PTPT='Use only European Portuguese as spoken in Portugal (PT-PT), never Brazilian forms: "estar a + infinitivo" (not gerund), "tu" between friends, polite service talk with "o senhor / a senhora" or the verb alone, PT vocabulary (pequeno-almoço, comboio, autocarro, telemóvel, casa de banho, sumo, fixe, bica, galão, frigorífico, ecrã). Sound like real people in Portugal, especially when ordering or asking for something: customers say "Queria…", "Era…, se faz favor", "Pode ser…?", "Podia…?" rather than a blunt "Quero…"; "se faz favor" is as common as "por favor"; staff say "Faça favor", "Diga", "Mais alguma coisa?".';
 function tutorPrompt(L){
   const s=sitById(L.sit);const l=lv();
   const errs=topErrors(3).map(e=>`- ${e.rule}${e.wrong?` (e.g. "${e.wrong}" instead of "${e.right}")`:` (e.g. "${e.right}")`}`).join('\n');
@@ -1637,6 +1637,7 @@ function anPrompt(L,m){
 The other person had just said: "${prev}"
 The learner said: "${m.text}"
 The text comes from speech recognition or quick typing: ignore punctuation, capital letters and missing accent marks, and never correct those. Speech recognition also writes numbers and units as digits and abbreviations ("1 kg" for "um quilo", "2 €" for "dois euros", "10h" for "dez horas"): treat them as the spoken words, never count that as a mistake and never mention it.
+When the learner asks for something with a blunt "Quero…" in a service situation, it is not a mistake, but put the polite PT-PT form ("Queria…", "Era…, se faz favor") in "natural".
 Correct only real mistakes: grammar (verb forms, tenses, agreement, gender, articles, prepositions and contractions), a wrong or non-existent word, word order, and Brazilian-only forms that sound wrong in Portugal (gerund instead of "a + infinitivo", BR words like trem, ônibus, café da manhã, celular, banheiro). At most 3 fixes, most important first. If it is understandable and correct, return no fixes.
 For each fix: "wrong" = the exact words copied from the learner's text ("" if a word is missing), "right" = the replacement exactly as it appears in "corrected", "why" = ONE short simple sentence in Russian with the rule name in brackets, e.g. «Ontem — это прошлое, поэтому vou меняется на fui (Pretérito Perfeito)», "rule" = a short reusable Russian name of the rule, 2-5 words, e.g. «Прошедшее время глаголов», «Род существительных», «Предлог em + артикль», «Бразильская форма».
 If the learner spoke Russian (fully or mostly), set "language":"ru", put the natural PT-PT way to say it at their level in "translation" and its Russian back-translation in "translation_ru", with no fixes.
@@ -1750,7 +1751,7 @@ Mistakes found (rule: wrong → right):
 ${fixes.join('\n')||'none'}
 Reply with only JSON:
 {"main":{"rule":"Russian rule name","wrong":"learner's wrong words","right":"correct words","explain":"two short simple sentences in Russian explaining the rule with a tip to remember it"} or null if there were no mistakes,
-"phrases":[{"pt":"a short useful PT-PT phrase for this situation, taken from or inspired by this lesson","ru":"Russian translation"}] (3 to 5 items, level ${lv().id}),
+"phrases":[{"pt":"a short useful PT-PT phrase for this situation, taken from or inspired by this lesson","ru":"Russian translation"}] (3 to 5 items, level ${lv().id}; ${PTPT}),
 "cheer":"one warm, specific sentence of encouragement in Russian about this lesson"}`;
   try{
     const r=await sample.json(prompt,{modelTier:'default',cache:false});
@@ -1856,7 +1857,7 @@ async function drillCheck(){
     const sample=await getSample();
     try{
       if(!sample)throw{code:'no_sample'};
-      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
+      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. A blunt "Quero…" where Portuguese would say "Queria…" is still correct: mention the politer form in the note. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
       const v=['correct','close','wrong'].includes(j?.verdict)?j.verdict:'wrong';
       res={v,note:String(j?.note||''),fixed:String(j?.fixed||'')};
     }catch(e){
