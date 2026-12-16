@@ -421,6 +421,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
   .invite .btn{align-self:flex-start}
   .cont{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surf);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:16px;border-left:5px solid var(--acc)}
   .cont .av{width:48px;height:48px}
+  .cont{cursor:pointer;transition:transform .15s,box-shadow .15s}.cont:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(15 26 56/.08),0 14px 34px rgb(15 26 56/.14)}.cont:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
   .cont div.t{flex:1 1 220px}.cont div.t b{display:block}.cont div.t span{color:var(--mut);font-size:15px}
   .tutorline{display:flex;gap:14px;align-items:flex-start;background:var(--pri2);border-radius:18px;padding:16px 18px;margin-bottom:24px}
   .tutorline .av{width:48px;height:48px}
@@ -931,7 +932,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0.4';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0.5';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1542,7 +1543,7 @@ function renderHome(){
   }
   if(curL){
     const s=sitById(curL.sit);const said=curL.msgs.filter(m=>m.role==='u').length;
-    $('#contBox').innerHTML=`<div class="cont"><div class="av">${face(curL.sit)}</div><div class="t"><b>Незаконченный урок: ${esc(s?s.title:(curL.title||'Своя ситуация'))}</b><span>${said?`Вы сказали ${said} ${plural(said,['фразу','фразы','фраз'])}. Продолжим с того же места.`:'Разговор только начался.'}</span></div><button class="btn" type="button" id="contBtn">Продолжить</button></div>`;
+    $('#contBox').innerHTML=`<div class="cont" id="contCard" role="button" tabindex="0" aria-label="Продолжить урок"><div class="av">${face(curL.sit)}</div><div class="t"><b>Незаконченный урок: ${esc(s?s.title:(curL.title||'Своя ситуация'))}</b><span>${said?`Вы сказали ${said} ${plural(said,['фразу','фразы','фраз'])}. Продолжим с того же места.`:'Разговор только начался.'}</span></div><button class="btn" type="button" id="contBtn">Продолжить</button></div>`;
   }else $('#contBox').innerHTML='';
   // today
   const n=dayCount(),g=dayGoal(),pct=Math.min(100,Math.round(n/g*100));
@@ -1563,9 +1564,10 @@ function renderHome(){
 $('#p-home').addEventListener('click',e=>{
   const b=e.target.closest('[data-start]');if(b){startLesson(b.dataset.start,null);return}
   const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='review')startReview();else if(g.dataset.go==='listen')openListen();else{const te=topErrors(1)[0];if(te)startErrDrill(te)}return}
-  if(e.target.closest('#contBtn'))openLesson();
+  if(e.target.closest('#contCard'))openLesson();
   if(e.target.closest('#editProfile'))openOnb(true);
 });
+$('#p-home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='contCard'){e.preventDefault();openLesson()}});
 $('#customForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#customIn').value.trim();if(!v){$('#customIn').focus();return}$('#customIn').value='';startLesson('custom',v)});
 
 function renderVocab(){
