@@ -18,11 +18,13 @@
   window.__standalone=true;
   document.documentElement.classList.add('sa');
   const LS='ptTutor.v1.';
+  // Per-learner settings (model, voices, usage); the API key is shared on the device.
+  const pfx=()=>window.__ptPid&&window.__ptPid!=='main'?window.__ptPid+'.':'';
   const cfg={
     get key(){try{return localStorage.getItem(LS+'apiKey')||''}catch(e){return ''}},
     set key(v){try{v?localStorage.setItem(LS+'apiKey',v):localStorage.removeItem(LS+'apiKey')}catch(e){}},
-    get(name,def){try{const v=localStorage.getItem(LS+'cfg.'+name);return v==null?def:JSON.parse(v)}catch(e){return def}},
-    set(name,v){try{localStorage.setItem(LS+'cfg.'+name,JSON.stringify(v))}catch(e){}}
+    get(name,def){try{const v=localStorage.getItem(LS+'cfg.'+pfx()+name);return v==null?def:JSON.parse(v)}catch(e){return def}},
+    set(name,v){try{localStorage.setItem(LS+'cfg.'+pfx()+name,JSON.stringify(v))}catch(e){}}
   };
   const MODELS={
     economy:{id:'claude-haiku-5-5',in:0.10,out:0.50,ru:'Экономно — Claude Haiku 5.5'},
@@ -204,6 +206,24 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-break:normal;hyphens:none}
 [hidden]{display:none!important}
+.pav{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;line-height:1}
+#v-who{overflow-y:auto;align-items:center;justify-content:center;padding:24px 16px}
+.who-box{width:100%;max-width:820px;text-align:center;animation:fade .4s ease}
+.who-box h1{font-size:clamp(30px,4vw,42px);margin-bottom:8px}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:28px}
+.who-grid button{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 12px;border:0;border-radius:20px;background:var(--surf);box-shadow:var(--sh);font-size:17px;font-weight:600;transition:transform .15s}
+.who-grid button:hover{transform:translateY(-3px)}
+.who-grid button small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:-6px}
+.who-grid .add .pav{background:var(--surf2)!important;color:var(--pri)}
+.me{position:relative;flex:none}
+#meBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 5px;border-radius:999px;border:0;background:var(--surf2);font-size:15px;font-weight:500;max-width:200px}
+#meBtn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meMenu{right:0;left:auto;width:min(280px,86vw)}
+#meMenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:8px;font-size:15px;min-height:44px}
+#meMenu button:hover{background:var(--surf2)}
+#meMenu button[aria-current=true]{font-weight:700}
+#meMenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+@media(max-width:860px){#meBtn .nm{display:none}#meBtn{padding:0 5px}}@media(max-width:520px){#topSettings{display:none}}
 .selmenu{position:fixed;z-index:60;background:var(--surf);color:var(--ink);border-radius:14px;box-shadow:0 10px 34px rgb(15 26 56/.28);padding:8px;display:flex;flex-direction:column;gap:6px;max-width:min(340px,92vw);animation:fade .15s ease}
 .selmenu .row{display:flex;gap:6px;flex-wrap:wrap}
 .selmenu .tr{padding:4px 6px 2px;font-size:15px;line-height:1.4}
@@ -240,6 +260,15 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
   <p class="muted" style="margin:0">Загружаю ваш прогресс…</p>
 </section>
 
+<!-- Who is learning -->
+<section id="v-who" class="view" hidden>
+  <div class="who-box">
+    <h1>Кто занимается?</h1>
+    <p class="muted" style="margin:0">У каждого свой уровень, словарь, ошибки и серия дней.</p>
+    <div class="who-grid" id="whoGrid"></div>
+  </div>
+</section>
+
 <!-- Onboarding -->
 <style>
 #v-onb{overflow-y:auto;align-items:center;padding:24px 16px}
@@ -273,6 +302,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 72 72" width="56" height="56"><rect width="72" height="72" fill="#1f45a8"/><rect x="14" y="16" width="44" height="32" rx="11" fill="#f6c21c"/><path d="M24 46 L22 58 L34 47Z" fill="#f6c21c"/><circle cx="27" cy="32" r="3.5" fill="#231b02"/><circle cx="36" cy="32" r="3.5" fill="#231b02"/><circle cx="45" cy="32" r="3.5" fill="#231b02"/></svg></div>
       <div><h1 id="onbTitle">Olá! Давайте познакомимся</h1><p>Разговорный европейский португальский — как говорят в Лиссабоне и Порту.</p></div>
     </div>
+    <h2 style="margin-top:4px">Как вас зовут?</h2>
+    <input id="nameIn" maxlength="30" placeholder="Имя — так репетитор будет к вам обращаться" aria-label="Имя" style="width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:0 14px;font-size:16px">
     <div class="sa-only" id="keyBox">
       <h2>Ключ API Claude <span style="font-weight:400">— с platform.claude.com, хранится только на этом устройстве</span></h2>
       <div class="miccheck">
@@ -327,6 +358,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <textarea id="impText" rows="4" style="width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font:14px/1.4 monospace" aria-label="Прогресс"></textarea>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="impGo">Загрузить</button><button type="button" class="btn ghost" id="impCancel">Отмена</button><label class="btn ghost sa-only" style="cursor:pointer">Выбрать файл<input type="file" id="impFile" accept=".json,application/json" hidden></label><span class="st muted" id="impSt"></span></div>
     </div>
+    <div id="delBox" hidden style="margin-top:16px"><button type="button" class="btn line" id="delBtn" style="color:var(--bad)"></button> <span class="muted" id="delSt" style="font-size:14px"></span></div>
     <p class="ver" data-ver id="verSet" hidden style="text-align:left;margin:16px 0 0"></p>
     <div class="onb-go">
       <button class="btn" id="onbStart" type="button" disabled>Начать</button><button class="btn ghost" id="onbCancel" type="button" hidden>Отмена</button>
@@ -357,6 +389,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <button type="button" data-tab="vocab">Словарь</button>
       <button type="button" data-tab="errors">Мои ошибки</button>
     </nav>
+    <div class="me"><button type="button" id="meBtn" aria-haspopup="true" aria-expanded="false" aria-label="Ученик"></button><div class="pop" id="meMenu" hidden></div></div>
     <button type="button" class="iconbtn" id="topSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Настройки</span></button>
   </header>
 
@@ -699,7 +732,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <script>
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.6';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='1.7';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -858,24 +891,55 @@ Reply with only JSON: {"text":"the sentence"}`,{modelTier:'quick',cache:false}),
 }
 const ico=(k,sz)=>ICON[k].replace('<svg',`<svg width="${sz||18}" height="${sz||18}"`);
 
-/* ---------- State & storage ---------- */
+/* ---------- State & storage (per learner profile) ---------- */
 const KEYS=['profile','lesson','vocab','errors'];
 const LS='ptTutor.v1.';
-function lsGet(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
-const S={profile:lsGet('profile'),lesson:lsGet('lesson')||{lesson:null},vocab:lsGet('vocab')||{items:[]},errors:lsGet('errors')||{items:{}}};
+function lsRaw(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}}
+function lsRawSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
+function lsRawDel(k){try{localStorage.removeItem(LS+k)}catch(e){}}
+// The first learner ('main') keeps the original key names so existing progress stays where it is.
+let PID=lsRaw('currentProfile')||'main';
+window.__ptPid=PID;
+const kName=(k,pid=PID)=>pid==='main'?k:pid+'.'+k;
+const dName=(k,pid=PID)=>pid==='main'?k:'p_'+pid+'_'+k;
+function lsGet(k){return lsRaw(kName(k))}
+function lsSet(k,v){lsRawSet(kName(k),v)}
+let REG=lsRaw('profiles');
+const S={};
+function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};fixShapes()}
 function fixShapes(){
   if(!S.lesson)S.lesson={lesson:null};
   if(!S.vocab||!Array.isArray(S.vocab.items))S.vocab={...(S.vocab||{}),items:[]};
   if(!S.errors||!S.errors.items||typeof S.errors.items!=='object')S.errors={...(S.errors||{}),items:{}};
 }
-fixShapes();
+function fixReg(){
+  if(!REG||!Array.isArray(REG.list)||!REG.list.length)REG={list:[{id:'main',name:S.profile?.name||'',created:Date.now()}],u:REG?.u||0};
+  if(!REG.list.some(p=>p.id===PID)){PID=REG.list[0].id;window.__ptPid=PID;lsRawSet('currentProfile',PID);loadLocal()}
+}
+loadLocal();fixReg();
 let DB=null,UID=null;const pend={},writing={};
-function save(k){S[k].u=Date.now();lsSet(k,S[k]);if(DB&&UID){pend[k]=S[k];flush(k)}}
-async function flush(k){
-  if(writing[k])return;writing[k]=true;
-  try{while(pend[k]){const d=JSON.parse(JSON.stringify(pend[k]));pend[k]=null;try{await DB.doc('data/users/'+UID+'/'+k).set(d)}catch(e){console.warn('db write failed',k,e)}}}
-  finally{writing[k]=false}
+function saveReg(){REG.u=Date.now();lsRawSet('profiles',REG);if(DB&&UID){pend['@profiles']={path:'profiles',data:REG};flush('@profiles')}}
+function save(k){
+  S[k].u=Date.now();lsSet(k,S[k]);
+  if(k==='profile'){const me=REG.list.find(p=>p.id===PID);if(me&&(S.profile?.name||'')!==(me.name||'')){me.name=S.profile?.name||'';saveReg()}}
+  if(DB&&UID){const id=PID+'|'+k;pend[id]={path:dName(k),data:S[k]};flush(id)}
+}
+async function flush(id){
+  if(writing[id])return;writing[id]=true;
+  try{while(pend[id]){const {path,data}=pend[id];pend[id]=null;const d=JSON.parse(JSON.stringify(data));try{await DB.doc('data/users/'+UID+'/'+path).set(d)}catch(e){console.warn('db write failed',path,e)}}}
+  finally{writing[id]=false}
+}
+// Pull the current learner's documents from the database; newer copy wins.
+async function syncProfile(db,id){
+  let changed=false;const pid=PID;
+  for(const k of KEYS){
+    const snap=await db.doc('data/users/'+id+'/'+dName(k,pid)).get();
+    if(PID!==pid)return false;
+    const remote=snap.exists?snap.data():null;const local=S[k];
+    if(remote&&(remote.u||0)>(local?.u||0)){S[k]=JSON.parse(JSON.stringify(remote));lsSet(k,S[k]);changed=true}
+    else if(local?.u&&(!remote||(local.u>(remote.u||0)))&&(remote||!snap.metadata?.fromCache)){pend[pid+'|'+k]={path:dName(k,pid),data:local}}
+  }
+  fixShapes();return changed;
 }
 let dbSettled=false;
 async function connectDb(){
@@ -886,22 +950,47 @@ async function connectDb(){
     if(!db||!user)throw new Error('no db');
     const id=await user.id();if(!id)throw new Error('no id');
     let changed=false;
-    for(const k of KEYS){
-      const snap=await db.doc('data/users/'+id+'/'+k).get();
-      const remote=snap.exists?snap.data():null;const local=S[k];
-      if(remote&&(remote.u||0)>(local?.u||0)){S[k]=JSON.parse(JSON.stringify(remote));lsSet(k,S[k]);changed=true}
-      else if(local?.u&&(!remote||(local.u>(remote.u||0)))&&(remote||!snap.metadata?.fromCache)){pend[k]=local}
-    }
-    fixShapes();
-    DB=db;UID=id;for(const k of KEYS)if(pend[k])flush(k);
+    const rs=await db.doc('data/users/'+id+'/profiles').get();
+    const rreg=rs.exists?rs.data():null;
+    if(rreg&&Array.isArray(rreg.list)&&(rreg.u||0)>(REG.u||0)){REG=JSON.parse(JSON.stringify(rreg));lsRawSet('profiles',REG);changed=true;const before=PID;fixReg();if(PID!==before)changed=true}
+    else if(REG.u&&(!rreg||REG.u>(rreg.u||0))&&(rreg||!rs.metadata?.fromCache))pend['@profiles']={path:'profiles',data:REG};
+    if(await syncProfile(db,id))changed=true;
+    DB=db;UID=id;for(const k of Object.keys(pend))if(pend[k])flush(k);
     clearTimeout(timer);const first=!dbSettled;dbSettled=true;afterData(changed||first);
   }catch(e){clearTimeout(timer);if(!dbSettled){dbSettled=true;afterData(false)}}
 }
 function afterData(changed){
-  if(cur==='splash'){route();return}
-  if(changed&&cur==='main')renderMain();
+  if(cur==='splash'){startRoute();return}
+  if(changed&&cur==='main'){renderMain();renderWho()}
 }
-
+/* ---------- Learners ---------- */
+const AV_COLORS=['#1f45a8','#c8352b','#2f7a5c','#8a3b6b','#d98a00','#3a7ca5','#6b4a2e','#5a5fd6'];
+function avColor(id){const i=REG.list.findIndex(p=>p.id===id);return AV_COLORS[(i<0?0:i)%AV_COLORS.length]}
+function pName(p){return p?.name||(p?.id==='main'?'Ученик 1':'Ученик '+(REG.list.indexOf(p)+1))}
+function initial(p){return (pName(p).trim()[0]||'?').toUpperCase()}
+function avHtml(p,sz){return `<span class="pav" style="background:${avColor(p.id)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.45)}px" aria-hidden="true">${esc(initial(p))}</span>`}
+function resetTransient(){
+  ctl?.abort();busy=false;tErr=null;drill=null;lsn={phase:'pick'};lastDone=null;
+  if(TTS&&speaking)TTS.stop().catch(()=>{});if(dictActive&&DICT)DICT.stop().catch(()=>{});
+}
+async function switchProfile(pid,fresh){
+  resetTransient();
+  PID=pid;window.__ptPid=pid;lsRawSet('currentProfile',pid);loadLocal();
+  if(DB&&UID){try{await syncProfile(DB,UID);for(const k of Object.keys(pend))if(pend[k])flush(k)}catch(e){}}
+  if(fresh){openOnb(false);return}
+  route();
+}
+function addProfile(){
+  const id='p'+uid();REG.list.push({id,name:'',created:Date.now()});saveReg();switchProfile(id,true);
+}
+async function deleteProfile(pid){
+  if(REG.list.length<2)return;
+  for(const k of KEYS){lsRawDel(kName(k,pid));if(DB&&UID){try{await DB.doc('data/users/'+UID+'/'+dName(k,pid)).delete()}catch(e){}}}
+  if(SA){try{Object.keys(localStorage).filter(k=>k.startsWith(LS+'cfg.'+pid+'.')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  REG.list=REG.list.filter(p=>p.id!==pid);saveReg();
+  switchProfile(REG.list[0].id);
+}
+function startRoute(){if(REG.list.length>1)openWho();else route()}
 /* ---------- Profile helpers ---------- */
 function lv(){return LEVELS.find(l=>l.id===S.profile?.level)||LEVELS[0]}
 function speedRate(){return S.profile?.speed==='slow'?0.75:1}
@@ -976,12 +1065,32 @@ setInterval(reminderTick,60000);
 /* ---------- Routing ---------- */
 let cur='splash';
 function show(v){
-  cur=v;for(const id of ['splash','onb','main','lesson','sum','drill','listen'])$('#v-'+id).hidden=id!==v;
+  cur=v;for(const id of ['splash','who','onb','main','lesson','sum','drill','listen'])$('#v-'+id).hidden=id!==v;
   if(TTS&&speaking)TTS.stop().catch(()=>{});
   if(dictActive&&DICT)DICT.stop().catch(()=>{});
   closeModes();
 }
 function route(){if(!S.profile?.onboarded){openOnb(false);return}openMain('home')}
+
+/* ---------- Who is learning / learner menu ---------- */
+function openWho(){show('who');renderWho()}
+function renderWho(){
+  const g=$('#whoGrid');if(!g)return;
+  g.innerHTML=REG.list.map(p=>`<button type="button" data-pid="${esc(p.id)}">${avHtml(p,72)}<span>${esc(pName(p))}</span></button>`).join('')+`<button type="button" class="add" data-pid="+">${'<span class="pav" style="width:72px;height:72px;font-size:36px">+</span>'}<span>Добавить ученика</span></button>`;
+  renderMe();
+}
+$('#whoGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;if(b.dataset.pid==='+')addProfile();else switchProfile(b.dataset.pid)});
+function renderMe(){
+  const me=REG.list.find(p=>p.id===PID)||REG.list[0];
+  $('#meBtn').innerHTML=avHtml(me,34)+`<span class="nm">${esc(pName(me))}</span>`;
+  $('#meBtn').setAttribute('aria-label','Ученик: '+pName(me));
+  $('#meMenu').innerHTML=REG.list.map(p=>`<button type="button" data-me="${esc(p.id)}" aria-current="${p.id===PID}">${avHtml(p,30)}<span>${esc(pName(p))}${p.id===PID?' · сейчас':''}</span></button>`).join('')+`<hr><button type="button" data-me="+"><span class="pav" style="width:30px;height:30px;font-size:16px;background:var(--surf2);color:var(--pri)">+</span>Добавить ученика</button><button type="button" data-me="set"><span class="pav" style="width:30px;height:30px;background:var(--surf2);color:var(--ink)">${$('#topSettings svg').outerHTML.replace('<svg','<svg width="18" height="18"')}</span>Настройки</button>`;
+}
+function closeMe(){const m=$('#meMenu');if(!m.hidden){m.hidden=true;$('#meBtn').setAttribute('aria-expanded','false')}}
+$('#meBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#meMenu');renderMe();m.hidden=!m.hidden;$('#meBtn').setAttribute('aria-expanded',String(!m.hidden))});
+$('#meMenu').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;closeMe();const v=b.dataset.me;if(v==='+')addProfile();else if(v==='set')openOnb(true);else if(v!==PID)switchProfile(v)});
+document.addEventListener('click',e=>{if(!e.target.closest('.me'))closeMe()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#meMenu').hidden){e.preventDefault();closeMe()}});
 
 /* ---------- Onboarding / settings ---------- */
 let onb={level:null,goal:null,mic:null,dg:20},onbEditing=false;
@@ -989,8 +1098,12 @@ function openOnb(edit){
   onbEditing=edit;const p=S.profile||{};
   onb={level:p.level||null,goal:p.goal||null,mic:p.mic||null,dg:p.dailyGoal||20};
   $('#onbTitle').textContent=edit?'Настройки обучения':'Olá! Давайте познакомимся';
+  $('#nameIn').value=p.name||'';
+  const many=REG.list.length>1;
+  $('#delBox').hidden=!(edit&&many);
+  if(edit&&many){delArmed=false;$('#delBtn').textContent=`Удалить ученика «${pName(REG.list.find(x=>x.id===PID))}»`;$('#delSt').textContent=''}
   $('#onbStart').textContent=edit?'Сохранить':'Начать';
-  $('#setExtra').hidden=!edit;$('#verSet').hidden=!edit;$('#onbCancel').hidden=!edit;
+  $('#setExtra').hidden=!edit;$('#verSet').hidden=!edit;$('#onbCancel').hidden=!(edit||(REG.list.length>1&&!p.onboarded));$('#onbCancel').textContent=edit?'Отмена':'Назад';
   if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
   $('#impBox').hidden=true;$('#expSt').textContent='Словарь, ошибки, уровень и серия дней — чтобы перенести их в отдельную программу или на телефон.';
   if(SA){$('#keyIn').value='';const k=SAX.cfg.key;keySt(k?`Ключ сохранён (…${k.slice(-4)}). Чтобы заменить, вставьте новый.`:'Без ключа репетитор не сможет отвечать.',k?'ok':'muted')}
@@ -1067,7 +1180,12 @@ function importText(t){
 $('#impGo').addEventListener('click',()=>{const v=$('#impText').value.trim();if(!v){$('#impSt').textContent='Сначала вставьте скопированный текст или выберите файл.';return}importText(v)});
 $('#impCancel').addEventListener('click',()=>{$('#impBox').hidden=true;$('#impText').value='';$('#impSt').textContent=''});
 $('#impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
-$('#onbCancel').addEventListener('click',()=>{if(dictActive)DICT.stop().catch(()=>{});openMain('home')});
+$('#onbCancel').addEventListener('click',()=>{if(dictActive)DICT.stop().catch(()=>{});if(onbEditing){openMain('home');return}if(!S.profile?.onboarded&&REG.list.length>1){deleteProfile(PID).then(openWho)}});
+let delArmed=false;
+$('#delBtn').addEventListener('click',()=>{
+  if(!delArmed){delArmed=true;$('#delBtn').textContent='Да, удалить навсегда';$('#delSt').textContent='Словарь, ошибки и серия дней этого ученика будут стёрты.';return}
+  deleteProfile(PID);
+});
 function onbSt(t,cls){const el=$('#onbMicSt');el.textContent=t;el.className='st '+(cls||'')}
 function refreshOnbMic(){
   if(cur!=='onb')return;
@@ -1091,7 +1209,7 @@ $('#onbStart').addEventListener('click',()=>{
   if(SA){const k=$('#keyIn').value.trim();if(k)SAX.cfg.key=k;if(!SAX.cfg.key){keySt('Вставьте ключ API, чтобы начать.','bad');$('#keyIn').focus();return}}
   if(dictActive)DICT.stop().catch(()=>{});
   const p=S.profile||{streak:0,lastDay:null,lessonsDone:0,history:[],speed:'normal'};
-  p.level=onb.level;p.goal=onb.goal;if(onb.mic)p.mic=onb.mic;p.onboarded=true;
+  p.level=onb.level;p.goal=onb.goal;if(onb.mic)p.mic=onb.mic;p.onboarded=true;p.name=$('#nameIn').value.trim().slice(0,30);
   if(onbEditing){
     p.dailyGoal=onb.dg;p.listenFirst=$('#setListen').checked;p.quiet=$('#setQuiet').checked;
     const want=$('#remOn').checked?($('#remAt').value||'11:00'):'';
@@ -1186,6 +1304,7 @@ function compareWords(target,said){
 let tab='home';
 function openMain(t){tab=t||tab;show('main');renderMain()}
 function renderMain(){
+  renderMe();
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
   for(const p of ['home','vocab','errors'])$('#p-'+p).hidden=p!==tab;
   if(tab==='home')renderHome();else if(tab==='vocab')renderVocab();else renderErrors();
@@ -1195,7 +1314,8 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 function dueItems(){const t=today();return S.vocab.items.filter(v=>(v.due||t)<=t).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||(a.box||0)-(b.box||0))}
 function renderHome(){
   const h=new Date().getHours();
-  $('#greetH').textContent=h<5?'Boa noite!':h<12?'Bom dia!':h<20?'Boa tarde!':'Boa noite!';
+  const nm=(S.profile?.name||'').split(' ')[0];
+  $('#greetH').textContent=(h<5?'Boa noite':h<12?'Bom dia':h<20?'Boa tarde':'Boa noite')+(nm?', '+nm:'')+'!';
   const p=S.profile;const L=lv();
   $('#editProfile').textContent=`${L.ru} · ${L.id} · ${GOALS.find(g=>g.id===p?.goal)?.ru||''} — настройки`;
   const done=p?.lessonsDone||0,curL=S.lesson.lesson,voc=S.vocab.items.length;
@@ -1468,7 +1588,7 @@ function tutorPrompt(L){
   return `You play a character in a spoken role-play that helps a Russian speaker practise European Portuguese (Portugal).
 ${who}
 Rules:
-- ${PTPT}
+- ${PTPT}${S.profile?.name?`\n- The learner's name is ${S.profile.name}. You may use it naturally now and then.`:''}
 - Learner level ${l.id} (${l.en}). Match it.
 - One or two short sentences per turn. Stay in character, keep the scene moving, and ALWAYS end with a question the learner can answer.
 - Never correct or mention the learner's mistakes, never switch to Russian or English, never say you are an AI or a teacher. If the learner writes in Russian or mixes languages, understand it and reply naturally in simple Portuguese.
@@ -1524,6 +1644,7 @@ function afterAnalysis(m,L){
   else if(lastDone===L&&cur==='sum')renderSum();
 }
 async function analyzeRun(m,L){
+  const pid=PID;
   m.anStatus='loading';m.anErr='';
   afterAnalysis(m,L);
   const sample=await getSample();
@@ -1534,7 +1655,7 @@ async function analyzeRun(m,L){
     a.fixes=Array.isArray(a.fixes)?a.fixes.filter(f=>f&&typeof f==='object').map(f=>({wrong:String(f.wrong||''),right:String(f.right||''),why:String(f.why||''),rule:String(f.rule||'')})).filter(f=>f.right||f.wrong).slice(0,3):[];
     for(const k of ['language','original','corrected','praise','natural','natural_ru','translation','translation_ru'])a[k]=String(a[k]||'');
     m.an=a;m.anStatus='ok';
-    if(a.language!=='ru'){
+    if(a.language!=='ru'&&PID===pid){
       const seen=new Set();
       for(const f of a.fixes){
         const key=(f.rule||f.why.slice(0,40)||'Другое').trim();
@@ -1603,6 +1724,7 @@ $('#sumBox').addEventListener('click',e=>{
   const ra=e.target.closest('[data-act="retryAn"]');if(ra){const m=lastDone.msgs.find(x=>x.id===ra.dataset.id);if(m)analyze(m)}
 });
 async function summarize(L){
+  const pid=PID;
   L.sum.status='loading';renderSum();
   const waits=L.msgs.filter(m=>pendingAn.has(m.id)).map(m=>pendingAn.get(m.id));
   if(waits.length)await Promise.race([Promise.allSettled(waits),new Promise(r=>setTimeout(r,90000))]);
@@ -1623,7 +1745,7 @@ Reply with only JSON:
     const r=await sample.json(prompt,{modelTier:'default',cache:false});
     const main=r?.main&&typeof r.main==='object'&&(r.main.right||r.main.rule)?{rule:String(r.main.rule||''),wrong:String(r.main.wrong||''),right:String(r.main.right||''),explain:String(r.main.explain||'')}:(fixes.length?localMain(L):null);
     const phrases=(Array.isArray(r?.phrases)?r.phrases:[]).filter(f=>f&&f.pt).slice(0,5).map(f=>({pt:String(f.pt),ru:String(f.ru||'')}));
-    for(const f of phrases)addVocab(f.pt,f.ru);
+    if(PID===pid)for(const f of phrases)addVocab(f.pt,f.ru);
     Object.assign(L.sum,{status:'ok',main,phrases,cheer:String(r?.cheer||'')});
   }catch(e){L.sum.status='error';L.sum.err=errText(e)}
   if(cur==='sum'&&lastDone===L)renderSum();
@@ -1903,8 +2025,8 @@ document.addEventListener('scroll',hideSel,true);
   document.querySelectorAll('[data-ver]').forEach(el=>{el.textContent=txt});
 })();
 /* ---------- Boot ---------- */
-if(S.profile?.onboarded)route();else show('splash');
-if(!window.claude&&cur==='splash')route();
+if(S.profile?.onboarded&&REG.list.length<2)route();else show('splash');
+if(!window.claude&&cur==='splash')startRoute();
 initCaps();
 }
 </script>
