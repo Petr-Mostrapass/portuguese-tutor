@@ -1032,6 +1032,100 @@ const PT_AVOID=[
   ['Você (незнакомому человеку)','o senhor / a senhora или просто глагол'],['Entendi?','Percebi? / Percebe?'],
   ['Quero… (в кафе, магазине)','Queria… / Era…, se faz favor'],['Como vai você?','Tudo bem? / Como está?'],['Alô (по телефону)','Está? / Estou sim?']
 ];
+
+// Phrase lessons built from everyday-phrase guides (European Portuguese only; Brazilian forms moved to PT_AVOID).
+const PHRASE_LESSONS=[
+ {id:'f_greet',title:'Приветствия и прощания',color:'#1f45a8',scene:'Встречаешь знакомую на улице: здороваетесь, спрашиваете, как дела, как семья, и прощаетесь.'},
+ {id:'f_polite',title:'Спасибо, извините, не за что',color:'#2f8a5c',scene:'В кафе и в магазине: благодаришь, извиняешься, просишь пропустить, отвечаешь на благодарность.'},
+ {id:'f_agree',title:'Согласие, сомнение, возражение',color:'#8a3b6b',scene:'Обсуждаешь с соседом планы на выходные: соглашаешься, сомневаешься, возражаешь.'},
+ {id:'f_questions',title:'Частые вопросы и погода',color:'#c2410c',scene:'Болтаешь с коллегой у кофемашины: который час, какой сегодня день, какая погода, что нового.'},
+ {id:'f_slang',title:'Разговорные словечки Португалии',color:'#d98a00',scene:'Неформальный разговор с португальским другом в баре: живые разговорные словечки.'}
+];
+Object.assign(PB,{
+f_greet:[
+  ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро (примерно до 13–14 ч) / Добрый день / Добрый вечер'],
+  ['Olá, tudo bem?','Привет, всё хорошо?'],
+  ['Como está?','Как вы? (вежливо)'],
+  ['Como está a sua família?','Как ваша семья? (в Португалии с артиклем «a sua»)'],
+  ['O que há de novo?','Что нового?'],
+  ['Tudo bem, obrigado. E consigo?','Всё хорошо, спасибо. А у вас?'],
+  ['Estou bem, obrigada.','У меня всё хорошо, спасибо. (говорит женщина)'],
+  ['Mais ou menos.','Так себе.'],
+  ['Até logo! / Até já!','Пока! / До скорого!'],
+  ['Até amanhã!','До завтра!'],
+  ['Até à vista!','До встречи! (в Португалии — «à»)'],
+  ['Adeus!','Прощай! (звучит окончательно)'],
+  ['Tenha um bom dia!','Хорошего дня! (вежливо)'],
+  ['Bom fim de semana!','Хороших выходных!'],
+  ['Boa sorte! — Igualmente!','Удачи! — И вам того же!']
+],
+f_polite:[
+  ['Se faz favor. / Por favor.','Пожалуйста (обе формы одинаково правильны)'],
+  ['Obrigado! / Obrigada!','Спасибо! — по роду того, кто говорит'],
+  ['Muito obrigado por tudo!','Большое спасибо за всё! (говорит мужчина)'],
+  ['Obrigada pela ajuda.','Спасибо за помощь. (говорит женщина)'],
+  ['De nada.','Не за что.'],
+  ['Não tem de quê.','Не за что. (вежливо)'],
+  ['Não tens de quê.','Не за что. (на «ты»)'],
+  ['Ora essa!','Да ладно, пустяки!'],
+  ['Desculpe!','Извините! (вежливо)'],
+  ['Desculpa!','Извини! (на «ты»)'],
+  ['Com licença. — Faça favor.','Разрешите? — Пожалуйста, проходите.'],
+  ['Desculpe, quanto custa isto?','Извините, сколько это стоит?'],
+  ['Lamento.','Мне жаль. (сочувствие)'],
+  ['As melhoras!','Выздоравливайте!'],
+  ['Não, obrigado.','Нет, спасибо.']
+],
+f_agree:[
+  ['Claro! / Claro que sim!','Конечно! / Конечно, да!'],
+  ['Com certeza.','Обязательно. / Конечно.'],
+  ['É verdade.','Это правда.'],
+  ['Concordo consigo.','Согласен с вами.'],
+  ['Combinado!','Договорились!'],
+  ['Então, pronto!','Ну всё, решено!'],
+  ['Está bem. / Pode ser.','Хорошо. / Можно.'],
+  ['Talvez. / Se calhar.','Может быть. («se calhar» — очень португальское)'],
+  ['Provavelmente.','Вероятно.'],
+  ['Quem sabe?','Кто знает?'],
+  ['Não importa.','Неважно.'],
+  ['Pelo contrário.','Наоборот.'],
+  ['Não é verdade.','Это неправда.'],
+  ['Não concordo.','Я не согласен.'],
+  ['Nem pensar!','Даже не думай! / Ни за что!']
+],
+f_questions:[
+  ['Está tudo bem?','Всё в порядке?'],
+  ['O que foi?','Что случилось?'],
+  ['O que se passa?','Что происходит?'],
+  ['Que horas são?','Который час?'],
+  ['Que dia é hoje?','Какой сегодня день?'],
+  ['Quantos anos tens?','Сколько тебе лет?'],
+  ['O que é isto?','Что это?'],
+  ['Como disse?','Простите, как вы сказали?'],
+  ['Como está o tempo hoje?','Какая сегодня погода?'],
+  ['Está calor. / Está frio.','Жарко. / Холодно.'],
+  ['Está a chover.','Идёт дождь.'],
+  ['Está sol. / Está vento.','Солнечно. / Ветрено.'],
+  ['Está nublado.','Пасмурно.'],
+  ['O tempo está mau.','Погода плохая.']
+],
+f_slang:[
+  ['Fixe!','Круто! / Классно!'],
+  ['Que giro!','Как мило! / Какая прелесть!'],
+  ['Bué de gente!','Куча народу! («bué» — «очень, много», молодёжное)'],
+  ['Pois é.','Ну да. / Вот именно.'],
+  ['Pois.','Ага. / Ну да.'],
+  ['Então?','Ну что? / Как оно?'],
+  ['Está bem.','Окей. / Хорошо.'],
+  ['Pronto!','Всё! / Ладно! (связка-паразит)'],
+  ['Ora essa!','Да брось! / Пустяки!'],
+  ['A sério?','Серьёзно?'],
+  ['Não faz mal.','Ничего страшного.'],
+  ['Estou cheio de fome.','Я ужасно голодный.'],
+  ['Que seca!','Какая скука!'],
+  ['Desenrasca-te!','Выкручивайся! («desenrascar» — фирменное португальское умение)']
+]});
+PT_AVOID.push(['Não entendi','Não percebi'],['Tudo bom? / E aí?','Tudo bem? / Então?'],['Tá bom / Beleza','Está bem / Combinado'],['Valeu!','Obrigado!'],['Nossa!','Ena! / A sério?'],['Imagina! (в ответ на спасибо)','De nada / Ora essa!'],['Até a vista','Até à vista'],['Há chuva','Está a chover'],['Como você diz?','Como disse?'],['Mano / Cara (обращение)','Pá / Meu (очень неформально)'],['Muito (в значении «очень много»)','Bué (разг.)']);
 function phrasesFor(sitId){return [...(PB[sitId]||[]),...PB.general]}
 const PT_STYLE=`Sound like real people in Portugal today. Typical everyday expressions: ${PB.general.map(p=>p[0]).join(' | ')}. People and things you must NEVER use (textbook or Brazilian) and what to say instead: ${PT_AVOID.map(([a,b])=>a+' → '+b).join('; ')}. Object pronouns go after the verb in statements (chamo-me, dê-me, diz-me), as in Portugal. Use "se faz favor" as often as "por favor"; customers ask with "Queria…", "Era…", "Pode ser…?" rather than "Quero…"; staff say "Faça favor", "Diga", "Mais alguma coisa?".`;
 function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really use in this situation (use them where natural, adapted to the level): ${l.map(p=>p[0]).join(' | ')}.`:''}
@@ -1104,7 +1198,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.2';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2003,8 +2097,8 @@ function tutorPrompt(L){
   const who=s?`Character: ${s.en}
 ${scenePhrases(s.id)}`:`The learner described the situation (in Russian): "${L.custom}". Invent a fitting Portuguese character for it (Portuguese first name, a role that fits the scene) and play them.${L.name?` You are ${L.name} (${L.role}).`:''}`;
   const hist=transcript(L,24);
-  const lw=L.lref?lessonWords(L.lref).slice(-30).map(v=>v.pt):[];
-  const wordsLine=lw.length?`- Words and phrases from the learner's own lesson (with their teacher): ${lw.join(' | ')}. Work them into the conversation naturally, a few at a time, so the learner hears and uses them.\n`:'';
+  const lw=L.lref?[...(PHRASE_LESSONS.some(p=>p.id===L.lref)?(PB[L.lref]||[]).map(p=>p[0]):[]),...lessonWords(L.lref).slice(-30).map(v=>v.pt)]:[];
+  const wordsLine=lw.length?`- Words and phrases the learner is practising in this lesson: ${lw.join(' | ')}. Work them into the conversation naturally, a few at a time, so the learner hears and uses them.\n`:'';
   const n=L.msgs.filter(m=>m.role==='u').length,T=lessonTarget(L);
   const arc=n>=T?`The scene has run its course (${n} learner turns). END IT NOW with a natural closing line (thanks, goodbye, see you), no new question, and set "end": true.`
     :n>=T-2?`The scene is close to its natural end (${n} of about ${T} learner turns): start wrapping up (e.g. paying, agreeing on the next step, saying goodbye). Set "end": true only on the closing line itself.`
@@ -2410,22 +2504,27 @@ function createLesson({kind,title,scene}){
   const ls={id:'L'+uid(),kind,title:String(title||'Урок').slice(0,80),scene:String(scene||'').slice(0,200),created:Date.now()};
   S.lessons.items.unshift(ls);save('lessons');return ls;
 }
+function phraseSvg(c){return `<svg ${SV}><rect width="320" height="180" fill="#eef2fb"/><rect x="34" y="30" width="150" height="66" rx="22" fill="${c}"/><path d="M62 92l-6 24 26-22z" fill="${c}"/><path d="M58 56h96M58 72h64" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="140" y="84" width="146" height="62" rx="22" fill="#f6c21c"/><path d="M258 142l8 20-26-18z" fill="#f6c21c"/><path d="M164 108h96M164 124h58" stroke="#231b02" stroke-width="7" stroke-linecap="round"/></svg>`}
 function lessonById(id){
   const s=sitById(id);
   if(s)return {id,kind:'builtin',title:s.title,scene:'',sit:s.id,char:s};
+  const ph=PHRASE_LESSONS.find(x=>x.id===id);
+  if(ph)return {id,kind:'phrases',title:ph.title,scene:ph.scene,sit:'custom',char:null,color:ph.color};
   const l=S.lessons.items.find(x=>x.id===id);
   return l?{...l,sit:'custom',char:null}:null;
 }
 function lessonWords(id){return S.vocab.items.filter(v=>v.lesson===id)}
-function lessonPic(ls){return SCENES[ls.sit]||SCENES.custom}
+function lessonPic(ls){return ls.kind==='phrases'?phraseSvg(ls.color):SCENES[ls.sit]||SCENES.custom}
 function lessonSitObj(ls){
   if(ls.kind==='builtin')return sitById(ls.sit);
+  if(ls.kind==='phrases')return {id:'custom',title:ls.title,en:`${ls.scene} (situation described in Russian). Use these everyday phrases: ${(PB[ls.id]||[]).map(p=>p[0]).join(' | ')}.`};
   const words=lessonWords(ls.id).slice(0,12).map(v=>v.pt).join(', ');
   return {id:'custom',title:ls.title,en:ls.scene?`The learner described the situation (in Russian): "${ls.scene}".`:`An everyday situation in Portugal where these words are useful: ${words}.`};
 }
 function startLessonFor(id){
   const ls=lessonById(id);if(!ls)return;
   if(ls.kind==='builtin'){startLesson(ls.sit,null,id);return}
+  if(ls.kind==='phrases'){startLesson('custom',ls.scene,id);const L=S.lesson.lesson;L.title=ls.title;save('lesson');return}
   const scene=ls.scene||`Сцена из жизни в Португалии на слова урока «${ls.title}»`;
   startLesson('custom',scene,id);
   const L=S.lesson.lesson;L.title=ls.title;save('lesson');
@@ -2433,12 +2532,13 @@ function startLessonFor(id){
 const MONTHS_S=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 function lessonCardHtml(ls){
   const n=lessonWords(ls.id).length;const d=new Date(ls.created||Date.now());
-  return `<button type="button" class="card" data-lesson="${esc(ls.id)}"><span class="pic">${lessonPic(ls)}</span><span class="body"><span><span class="ltag">${ls.kind==='teacher'?'С учителем':'Моя ситуация'}</span><h3>${esc(ls.title)}</h3><span>${n?`${n} ${plural(n,['слово','слова','слов'])} · `:''}${d.getDate()} ${MONTHS_S[d.getMonth()]}</span></span></span></button>`;
+  return `<button type="button" class="card" data-lesson="${esc(ls.id)}"><span class="pic">${lessonPic(ls)}</span><span class="body"><span><span class="ltag">${ls.kind==='teacher'?'С учителем':ls.kind==='phrases'?'Разговорник':'Моя ситуация'}</span><h3>${esc(ls.title)}</h3><span>${n?`${n} ${plural(n,['слово','слова','слов'])} · `:''}${d.getDate()} ${MONTHS_S[d.getMonth()]}</span></span></span></button>`;
 }
 function renderLessons(){
   const mine=S.lessons.items;
   $('#myLessons').innerHTML=mine.length?`<div class="sec-h"><h2>Мои уроки</h2><span class="muted" style="font-size:15px">С учителем и свои ситуации</span></div><div class="grid" style="margin-bottom:28px">${mine.map(lessonCardHtml).join('')}</div>`
     :`<div class="empty" style="margin-bottom:28px;text-align:left"><b>Слова с урока с учителем</b>Загрузите слова и фразы, которые вы записали на уроке: текстом, файлом или фото тетради. Программа сделает из них урок с карточками, проверкой, разговором и диалогом на слух.<div style="margin-top:12px"><button type="button" class="btn" data-up="new">Загрузить слова</button></div></div>`;
+  $('#myLessons').insertAdjacentHTML('beforeend',`<div class="sec-h"><h2>Разговорник</h2><span class="muted" style="font-size:15px">Фразы на каждый день — как говорят в Португалии</span></div><div class="grid" style="margin-bottom:28px">${PHRASE_LESSONS.map(p=>{const ls=lessonById(p.id);const n=(PB[p.id]||[]).length;return `<button type="button" class="card" data-lesson="${p.id}"><span class="pic">${phraseSvg(p.color)}</span><span class="body"><span><span class="ltag">Разговорник</span><h3>${esc(ls.title)}</h3><span>${n} ${plural(n,['фраза','фразы','фраз'])}</span></span></span></button>`}).join('')}</div>`);
   renderSitGrid();
   $('#customPic').innerHTML=SCENES.custom;
 }
@@ -2465,23 +2565,24 @@ $('#ldBack').addEventListener('click',()=>openMain('lessons'));
 function renderLessonPage(){
   const ls=lessonById(curLessonId);if(!ls)return;
   $('#ldTitle').textContent=ls.title;
-  const words=lessonWords(ls.id);const phr=ls.kind==='builtin'?(PB[ls.sit]||[]):[];
+  const words=lessonWords(ls.id);const phr=ls.kind==='builtin'?(PB[ls.sit]||[]):ls.kind==='phrases'?(PB[ls.id]||[]):[];
   const nCards=words.length||phr.length;
   const s=ls.char;
-  const head=ls.kind==='builtin'?`<div class="who2"><span class="av">${face(s.id)}</span><span>${esc(s.name)}, ${esc(s.role)}</span></div>`
+  const head=ls.kind==='phrases'?`<p class="muted" style="margin:0">Разговор: ${esc(ls.scene)}</p>`:ls.kind==='builtin'?`<div class="who2"><span class="av">${face(s.id)}</span><span>${esc(s.name)}, ${esc(s.role)}</span></div>`
     :`<p class="muted" style="margin:0">${ls.scene?'Сцена: '+esc(ls.scene):'Репетитор сам придумает сцену под слова урока.'}</p>`;
-  $('#ldBox').innerHTML=`<div class="lhero"><div class="pic">${lessonPic(ls)}</div><div><span class="ltag">${ls.kind==='builtin'?'Ситуация':ls.kind==='teacher'?'Урок с учителем':'Моя ситуация'}</span><h1>${esc(ls.title)}</h1>${head}</div></div>
+  const wordsBlk=`<div class="sec-h"><h2 style="font-size:20px">Слова урока${words.length?` (${words.length})`:''}</h2><button type="button" class="chipbtn" data-up="${esc(ls.id)}">${ICON.plus}Добавить слова</button></div>
+  <div class="list">${words.length?words.map(v=>`<div class="wrow"><div><div class="p" lang="pt-PT">${esc(v.pt)}</div><div class="r">${esc(v.ru)}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(v.pt)}" aria-label="Послушать">${ICON.play}</button><button type="button" class="chipbtn" data-wdel="${esc(v.id)}" aria-label="Убрать из урока">${ICON.del}</button></div></div>`).join('')
+    :`<div class="empty" style="text-align:left;padding:18px">Пока пусто. Добавьте слова с урока или выделите слово в разговоре и нажмите «В словарь» — оно попадёт сюда.</div>`}</div>`;
+  const phrBlk=phr.length?`<div class="sec-h" style="margin-top:22px"><h2 style="font-size:20px">${ls.kind==='phrases'?'Фразы':'Фразы ситуации'}</h2></div><div class="list">${phr.map(([pt,ru],i)=>{const t=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();const has=words.some(w=>w.pt.toLowerCase()===t.toLowerCase());return `<div class="wrow"><div><div class="p" lang="pt-PT">${esc(pt)}</div><div class="r">${esc(ru)}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(t)}" aria-label="Послушать">${ICON.play}</button><button type="button" class="chipbtn" data-wadd="${i}" ${has?'disabled':''}>${has?ICON.check:ICON.plus}</button></div></div>`}).join('')}</div>`:'';
+  $('#ldBox').innerHTML=`<div class="lhero"><div class="pic">${lessonPic(ls)}</div><div><span class="ltag">${ls.kind==='builtin'?'Ситуация':ls.kind==='phrases'?'Разговорник':ls.kind==='teacher'?'Урок с учителем':'Моя ситуация'}</span><h1>${esc(ls.title)}</h1>${head}</div></div>
   <div class="lacts">
     <button type="button" class="act main" data-la="talk"><span class="ic">${ICON.mic}</span><b>Разговор</b><span>Ролевая сцена${words.length?' с вашими словами':''}</span></button>
     <button type="button" class="act" data-la="cards" ${nCards?'':'disabled'}><span class="ic">${ICON.cards}</span><b>Карточки</b><span>${nCards?`${nCards} ${plural(nCards,['карточка','карточки','карточек'])}`:'Добавьте слова'}</span></button>
     <button type="button" class="act" data-la="check" ${nCards?'':'disabled'}><span class="ic">${ICON.target}</span><b>Проверить себя</b><span>Скажите по-португальски</span></button>
     <button type="button" class="act" data-la="listen"><span class="ic">${ICON.ear}</span><b>Диалог на слух</b><span>${words.length?'С вашими словами':'Новый диалог'}</span></button>
   </div>
-  <div class="sec-h"><h2 style="font-size:20px">Слова урока${words.length?` (${words.length})`:''}</h2><button type="button" class="chipbtn" data-up="${esc(ls.id)}">${ICON.plus}Добавить слова</button></div>
-  <div class="list">${words.length?words.map(v=>`<div class="wrow"><div><div class="p" lang="pt-PT">${esc(v.pt)}</div><div class="r">${esc(v.ru)}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(v.pt)}" aria-label="Послушать">${ICON.play}</button><button type="button" class="chipbtn" data-wdel="${esc(v.id)}" aria-label="Убрать из урока">${ICON.del}</button></div></div>`).join('')
-    :`<div class="empty" style="text-align:left;padding:18px">Пока пусто. Добавьте слова с урока или выделите слово в разговоре и нажмите «В словарь» — оно попадёт сюда.</div>`}</div>
-  ${phr.length?`<div class="sec-h" style="margin-top:22px"><h2 style="font-size:20px">Фразы ситуации</h2></div><div class="list">${phr.map(([pt,ru],i)=>{const t=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();const has=words.some(w=>w.pt.toLowerCase()===t.toLowerCase());return `<div class="wrow"><div><div class="p" lang="pt-PT">${esc(pt)}</div><div class="r">${esc(ru)}</div></div><div class="acts"><button type="button" class="chipbtn vo" data-say="${esc(t)}" aria-label="Послушать">${ICON.play}</button><button type="button" class="chipbtn" data-wadd="${i}" ${has?'disabled':''}>${has?ICON.check:ICON.plus}</button></div></div>`}).join('')}</div>`:''}
-  ${ls.kind!=='builtin'?`<div class="sumcard" style="margin-top:22px"><h2>Настройки урока</h2>
+  ${ls.kind==='phrases'?phrBlk.replace('margin-top:22px','margin-top:0')+'<div style="height:22px"></div>'+wordsBlk:wordsBlk+phrBlk}
+  ${ls.kind==='teacher'||ls.kind==='custom'?`<div class="sumcard" style="margin-top:22px"><h2>Настройки урока</h2>
     <label style="display:block;font-size:14px;color:var(--mut)">Название<input id="ldName" value="${esc(ls.title)}" maxlength="80" style="display:block;width:100%;margin-top:4px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px"></label>
     <label style="display:block;font-size:14px;color:var(--mut);margin-top:10px">Сцена для разговора (по-русски, можно оставить пустой)<input id="ldScene" value="${esc(ls.scene)}" maxlength="200" placeholder="Например: обсуждаем меню с другом в кафе" style="display:block;width:100%;margin-top:4px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px"></label>
     <div class="dact"><button type="button" class="btn sm" id="ldSave">Сохранить</button><button type="button" class="btn sm line" id="ldDel" style="color:var(--bad)">${ldDelArmed?'Да, удалить урок':'Удалить урок'}</button><span class="muted" style="font-size:13px;align-self:center">${ldDelArmed?'Слова останутся в общем словаре.':''}</span></div></div>`:''}`;
@@ -2497,7 +2598,7 @@ $('#ldBox').addEventListener('click',e=>{
     return}
   const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,readerVoice());return}
   const wd=e.target.closest('[data-wdel]');if(wd){const v=S.vocab.items.find(x=>x.id===wd.dataset.wdel);if(v){delete v.lesson;save('vocab');renderLessonPage()}return}
-  const wa=e.target.closest('[data-wadd]');if(wa){const [pt,ru]=(PB[ls.sit]||[])[+wa.dataset.wadd]||[];if(pt){const t=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();addVocab(t,ru);const v=S.vocab.items.find(x=>x.pt.toLowerCase()===t.toLowerCase());if(v&&!v.lesson){v.lesson=ls.id;save('vocab')}renderLessonPage()}return}
+  const wa=e.target.closest('[data-wadd]');if(wa){const [pt,ru]=(PB[ls.kind==='phrases'?ls.id:ls.sit]||[])[+wa.dataset.wadd]||[];if(pt){const t=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();addVocab(t,ru);const v=S.vocab.items.find(x=>x.pt.toLowerCase()===t.toLowerCase());if(v&&!v.lesson){v.lesson=ls.id;save('vocab')}renderLessonPage()}return}
   if(e.target.closest('#ldSave')){const l=S.lessons.items.find(x=>x.id===ls.id);if(l){l.title=$('#ldName').value.trim()||l.title;l.scene=$('#ldScene').value.trim();save('lessons');renderLessonPage()}return}
   if(e.target.closest('#ldDel')){if(!ldDelArmed){ldDelArmed=true;renderLessonPage();return}
     S.lessons.items=S.lessons.items.filter(x=>x.id!==ls.id);save('lessons');
@@ -2507,7 +2608,7 @@ $('#ldBox').addEventListener('click',e=>{
 function lessonDrillItems(ls){
   const w=lessonWords(ls.id);
   if(w.length)return w.map(v=>({ru:v.ru||'(без перевода)',pt:v.pt,vid:v.id}));
-  return (PB[ls.sit]||[]).map(([pt,ru])=>({ru,pt:pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim()}));
+  return (PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>({ru,pt:pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim()}));
 }
 function startLessonDrill(id){
   const ls=lessonById(id);if(!ls)return;
@@ -2560,7 +2661,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#upSheet').hidd
 function destOptions(sel){
   const mine=S.lessons.items.map(l=>`<option value="${esc(l.id)}" ${sel===l.id?'selected':''}>${esc(l.title)}</option>`).join('');
   const sits=SITS.map(s=>`<option value="${s.id}" ${sel===s.id?'selected':''}>${esc(s.title)}</option>`).join('');
-  return `<option value="new" ${sel==='new'?'selected':''}>Новый урок</option>${mine?`<optgroup label="Мои уроки">${mine}</optgroup>`:''}<optgroup label="Ситуации">${sits}</optgroup>`;
+  const phr=PHRASE_LESSONS.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.title)}</option>`).join('');
+  return `<option value="new" ${sel==='new'?'selected':''}>Новый урок</option>${mine?`<optgroup label="Мои уроки">${mine}</optgroup>`:''}<optgroup label="Разговорник">${phr}</optgroup><optgroup label="Ситуации">${sits}</optgroup>`;
 }
 const INP='display:block;width:100%;margin-top:4px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:0 12px;font-size:16px';
 function renderUpload(){
