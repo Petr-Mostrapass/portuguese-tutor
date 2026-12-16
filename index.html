@@ -337,14 +337,21 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
         <label class="tgl"><input type="checkbox" id="setListen"> Сначала на слух — текст репетитора скрыт, пока вы его не откроете</label>
         <label class="tgl"><input type="checkbox" id="setQuiet"> Без перебиваний — разбор ошибок только в итоге урока</label>
       </div>
+      <h2>7. Голос для словаря и повторения</h2>
+      <div class="miccheck">
+        <label class="tgl"><input type="radio" name="rv" value="f" checked> Женский</label>
+        <label class="tgl"><input type="radio" name="rv" value="m"> Мужской</label>
+        <button type="button" class="chipbtn vo" id="rvTest">Послушать</button>
+        <span class="st muted">В разговоре каждый персонаж говорит своим голосом.</span>
+      </div>
       <div class="sa-only">
-        <h2>7. Модель для разбора ошибок</h2>
+        <h2>8. Модель для разбора ошибок</h2>
         <div class="opts" id="modelOpts" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
         <p class="muted" style="font-size:14px;margin:8px 0 0" id="usageLine"></p>
-        <h2>8. Голоса</h2>
+        <h2>9. Голоса</h2>
         <div class="miccheck" id="voiceBox"></div>
       </div>
-      <h2><span class="sa-only">9. </span><span class="cl-only">7. </span>Перенос прогресса</h2>
+      <h2><span class="sa-only">10. </span><span class="cl-only">8. </span>Перенос прогресса</h2>
       <div class="miccheck">
         <button type="button" class="btn ghost" id="expBtn">Скопировать прогресс</button>
         <button type="button" class="btn ghost sa-only" id="expFile">Сохранить в файл</button>
@@ -732,7 +739,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <script>
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.8';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='1.8.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1022,6 +1029,8 @@ function onTts({state}){
   if(!speaking){speakId=null;if(cur==='listen'){lsn.playing=false;renderListenPlayer();hlLine(null)}}
   refreshMicUi();
 }
+// Voice for words and phrases read outside the role-play (vocabulary, drills, summary, selection menu).
+function readerVoice(){return S.profile?.readerVoice==='m'?'buttery':'airy'}
 function sayMsg(id,text){speakId=id;say(text)}
 function refreshVoiceUi(){document.body.classList.toggle('no-tts',!TTS);$('#speedSeg').hidden=!TTS}
 const noTtsStyle=document.createElement('style');noTtsStyle.textContent='.no-tts .vo{display:none!important}';document.head.appendChild(noTtsStyle);
@@ -1104,7 +1113,7 @@ function openOnb(edit){
   if(edit&&many){delArmed=false;$('#delBtn').textContent=`Удалить ученика «${pName(REG.list.find(x=>x.id===PID))}»`;$('#delSt').textContent=''}
   $('#onbStart').textContent=edit?'Сохранить':'Начать';
   $('#setExtra').hidden=!edit;$('#verSet').hidden=!edit;$('#onbCancel').hidden=!(edit||(REG.list.length>1&&!p.onboarded));$('#onbCancel').textContent=edit?'Отмена':'Назад';
-  if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
+  if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;document.querySelectorAll('[name=rv]').forEach(r=>{r.checked=r.value===(p.readerVoice||'f')});$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
   $('#impBox').hidden=true;$('#expSt').textContent='Словарь, ошибки, уровень и серия дней — чтобы перенести их в отдельную программу или на телефон.';
   if(SA){$('#keyIn').value='';const k=SAX.cfg.key;keySt(k?`Ключ сохранён (…${k.slice(-4)}). Чтобы заменить, вставьте новый.`:'Без ключа репетитор не сможет отвечать.',k?'ok':'muted')}
   renderOnb();show('onb');refreshOnbMic();
@@ -1127,6 +1136,7 @@ async function remHint(){
   st.textContent=s==='granted'?'Уведомление придёт, если цель дня ещё не выполнена (пока программа открыта).':s==='denied'?(SA?'Уведомления запрещены. Разрешите их значком замка слева от адреса.':'Уведомления запрещены. Разрешить их можно в меню программы «Разрешения».'):'При сохранении программа попросит разрешение на уведомления.';
 }
 $('#remOn').addEventListener('change',remHint);
+$('#rvTest').addEventListener('click',()=>{const v=document.querySelector('[name=rv]:checked')?.value==='m'?'buttery':'airy';speakId=null;say('Bom dia! Quanto custa um quilo de laranjas?',v)});
 /* standalone settings */
 function keySt(t,cls){const el=$('#keySt');if(!el)return;el.textContent=t;el.className='st '+(cls==='ok'?'ok':cls==='bad'?'':'muted');el.style.color=cls==='bad'?'var(--bad)':''}
 if(SA){
@@ -1211,7 +1221,7 @@ $('#onbStart').addEventListener('click',()=>{
   const p=S.profile||{streak:0,lastDay:null,lessonsDone:0,history:[],speed:'normal'};
   p.level=onb.level;p.goal=onb.goal;if(onb.mic)p.mic=onb.mic;p.onboarded=true;p.name=$('#nameIn').value.trim().slice(0,30);
   if(onbEditing){
-    p.dailyGoal=onb.dg;p.listenFirst=$('#setListen').checked;p.quiet=$('#setQuiet').checked;
+    p.dailyGoal=onb.dg;p.listenFirst=$('#setListen').checked;p.readerVoice=document.querySelector('[name=rv]:checked')?.value||'f';p.quiet=$('#setQuiet').checked;
     const want=$('#remOn').checked?($('#remAt').value||'11:00'):'';
     p.remindAt=want;
     if(want&&DESK?.notification)DESK.permissions.request(['notifications']).catch(()=>{});
@@ -1365,7 +1375,7 @@ function renderVocab(){
 $('#quizBtn').addEventListener('click',()=>{const on=$('#quizBtn').getAttribute('aria-pressed')!=='true';$('#quizBtn').setAttribute('aria-pressed',on);$('#quizBtn').classList.toggle('on',on);$('#vocabList').classList.toggle('quiz',on);$('#quizBtn').textContent=on?'Показать всё':'Проверить себя'});
 $('#vocabList').addEventListener('click',e=>{
   const pt=e.target.closest('.quiz .pt');if(pt){pt.classList.toggle('show');return}
-  const s=e.target.closest('[data-say]');if(s){speakId=null;say(s.dataset.say,'buttery');return}
+  const s=e.target.closest('[data-say]');if(s){speakId=null;say(s.dataset.say,readerVoice());return}
   const d=e.target.closest('[data-del]');if(d){S.vocab.items=S.vocab.items.filter(v=>v.id!==d.dataset.del);save('vocab');renderVocab()}
 });
 function renderErrors(){
@@ -1719,7 +1729,7 @@ $('#sumBox').addEventListener('click',e=>{
   if(e.target.closest('#sumHome')){openMain('home');return}
   if(e.target.closest('#sumRetry')){summarize(lastDone);return}
   if(e.target.closest('#sumDrill')){const mm=lastDone.sum.main||localMain(lastDone);if(mm)startErrDrill(S.errors.items[mm.rule]||{rule:mm.rule,wrong:mm.wrong,right:mm.right,why:mm.explain,count:0});return}
-  const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,'buttery');return}
+  const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,readerVoice());return}
   const av=e.target.closest('[data-addv]');if(av){addVocab(av.dataset.addv,av.dataset.ru);av.innerHTML=ICON.check+'В словаре';av.disabled=true;return}
   const ra=e.target.closest('[data-act="retryAn"]');if(ra){const m=lastDone.msgs.find(x=>x.id===ra.dataset.id);if(m)analyze(m)}
 });
@@ -1829,7 +1839,7 @@ $('#drillBox').addEventListener('click',e=>{
   if(e.target.closest('#drillHome')){drill=null;openMain('home');return}
   if(e.target.closest('#drillAgain')){const er=S.errors.items[d.rule]||{rule:d.rule};startErrDrill(er);return}
   if(e.target.closest('#drillRetry')){if(d.kind==='error')startErrDrill(d.er||S.errors.items[d.rule]||{rule:d.rule});return}
-  const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,'buttery')}
+  const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,readerVoice())}
 });
 $('#drillBack').addEventListener('click',()=>{if(drill&&drill.res.length)finishDrill(true);drill=null;openMain('home')});
 async function drillCheck(){
@@ -1999,7 +2009,7 @@ Reply with only JSON: {"ru":"a short Russian translation that fits this context"
 async function onSelMenuClick(e){
   const b=e.target.closest('[data-s]');if(!b)return;
   const act=b.dataset.s;const text=sel.text;
-  if(act==='say'){speakId=null;say(text,'buttery');return}
+  if(act==='say'){speakId=null;say(text,readerVoice());return}
   if(sel.loading)return;
   sel.loading=true;sel.err='';renderSel();
   try{
