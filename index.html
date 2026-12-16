@@ -318,7 +318,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <b>Перенос прогресса</b>
       <span class="muted" style="font-size:14px">Вставьте сюда текст, скопированный кнопкой «Скопировать прогресс» (в версии внутри Claude она в настройках)<span class="sa-only">, или выберите сохранённый файл</span>. Прогресс на этом устройстве будет заменён.</span>
       <textarea id="impText" rows="4" style="width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font:14px/1.4 monospace" aria-label="Прогресс"></textarea>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="impGo">Загрузить</button><label class="btn ghost sa-only" style="cursor:pointer">Выбрать файл<input type="file" id="impFile" accept=".json,application/json" hidden></label><span class="st muted" id="impSt"></span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="impGo">Загрузить</button><button type="button" class="btn ghost" id="impCancel">Отмена</button><label class="btn ghost sa-only" style="cursor:pointer">Выбрать файл<input type="file" id="impFile" accept=".json,application/json" hidden></label><span class="st muted" id="impSt"></span></div>
     </div>
     <div class="onb-go">
       <button class="btn" id="onbStart" type="button" disabled>Начать</button><button class="btn ghost" id="onbCancel" type="button" hidden>Отмена</button>
@@ -999,8 +999,10 @@ function importText(t){
   for(const k of ['profile','vocab','errors'])save(k);
   $('#impSt').textContent=`Готово: ${S.vocab.items.length} ${plural(S.vocab.items.length,['фраза','фразы','фраз'])}, ${Object.keys(S.errors.items).length} ${plural(Object.keys(S.errors.items).length,['правило','правила','правил'])} в ошибках.`;
   onb={level:S.profile.level||onb.level,goal:S.profile.goal||onb.goal,mic:S.profile.mic||onb.mic,dg:S.profile.dailyGoal||20};renderOnb();
+  $('#impText').value='';setTimeout(()=>{$('#impBox').hidden=true;$('#onbHint').textContent='Прогресс перенесён. Проверьте уровень и цель и нажмите «'+$('#onbStart').textContent+'».'},1800);
 }
-$('#impGo').addEventListener('click',()=>importText($('#impText').value));
+$('#impGo').addEventListener('click',()=>{const v=$('#impText').value.trim();if(!v){$('#impSt').textContent='Сначала вставьте скопированный текст или выберите файл.';return}importText(v)});
+$('#impCancel').addEventListener('click',()=>{$('#impBox').hidden=true;$('#impText').value='';$('#impSt').textContent=''});
 $('#impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
 $('#onbCancel').addEventListener('click',()=>{if(dictActive)DICT.stop().catch(()=>{});openMain('home')});
 function onbSt(t,cls){const el=$('#onbMicSt');el.textContent=t;el.className='st '+(cls||'')}
