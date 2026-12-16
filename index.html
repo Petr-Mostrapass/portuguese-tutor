@@ -739,7 +739,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <script>
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.8.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='1.9';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -899,7 +899,7 @@ Reply with only JSON: {"text":"the sentence"}`,{modelTier:'quick',cache:false}),
 const ico=(k,sz)=>ICON[k].replace('<svg',`<svg width="${sz||18}" height="${sz||18}"`);
 
 /* ---------- State & storage (per learner profile) ---------- */
-const KEYS=['profile','lesson','vocab','errors'];
+const KEYS=['profile','lesson','vocab','errors','listen'];
 const LS='ptTutor.v1.';
 function lsRaw(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}}
 function lsRawSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
@@ -913,11 +913,12 @@ function lsGet(k){return lsRaw(kName(k))}
 function lsSet(k,v){lsRawSet(kName(k),v)}
 let REG=lsRaw('profiles');
 const S={};
-function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};fixShapes()}
+function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};S.listen=lsGet('listen')||{items:[]};fixShapes()}
 function fixShapes(){
   if(!S.lesson)S.lesson={lesson:null};
   if(!S.vocab||!Array.isArray(S.vocab.items))S.vocab={...(S.vocab||{}),items:[]};
   if(!S.errors||!S.errors.items||typeof S.errors.items!=='object')S.errors={...(S.errors||{}),items:{}};
+  if(!S.listen||!Array.isArray(S.listen.items))S.listen={...(S.listen||{}),items:[]};
 }
 function fixReg(){
   if(!REG||!Array.isArray(REG.list)||!REG.list.length)REG={list:[{id:'main',name:S.profile?.name||'',created:Date.now()}],u:REG?.u||0};
@@ -1167,7 +1168,7 @@ function renderVoices(){
   box.innerHTML=`<label style="display:flex;flex-direction:column;gap:4px;flex:1 1 220px;font-size:14px">Женские роли<select data-v="voiceF" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);padding:0 8px;font-size:15px">${opt('f')}</select></label><button type="button" class="chipbtn" data-vtest="f">${ICON.play}Послушать</button><label style="display:flex;flex-direction:column;gap:4px;flex:1 1 220px;font-size:14px">Мужские роли<select data-v="voiceM" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);padding:0 8px;font-size:15px">${opt('m')}</select></label><button type="button" class="chipbtn" data-vtest="m">${ICON.play}Послушать</button><span class="st muted" style="flex-basis:100%;font-size:14px">Лучше всего звучат голоса с пометкой «Natural» — они есть в Edge.</span>`;
 }
 /* progress transfer */
-function exportJson(){return JSON.stringify({app:'ptTutor',v:1,exported:new Date().toISOString(),profile:S.profile,vocab:S.vocab,errors:S.errors})}
+function exportJson(){return JSON.stringify({app:'ptTutor',v:1,exported:new Date().toISOString(),profile:S.profile,vocab:S.vocab,errors:S.errors,listen:S.listen})}
 $('#expBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(exportJson());$('#expSt').textContent='Скопировано. Откройте отдельную программу → «Перенести прогресс» и вставьте.'}
   catch(e){$('#impBox').hidden=false;$('#impText').value=exportJson();$('#impText').select();$('#expSt').textContent='Не удалось скопировать автоматически — текст выделен ниже, скопируйте его сами (Ctrl+C).'}
@@ -1181,8 +1182,8 @@ $('#impOpen').addEventListener('click',openImp);$('#impOpen2').addEventListener(
 function importText(t){
   let d;try{d=JSON.parse(String(t).trim())}catch(e){$('#impSt').textContent='Это не похоже на сохранённый прогресс. Скопируйте текст целиком.';return}
   if(!d||d.app!=='ptTutor'||!d.profile){$('#impSt').textContent='Это не похоже на сохранённый прогресс репетитора.';return}
-  S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};
-  for(const k of ['profile','vocab','errors'])save(k);
+  S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};
+  for(const k of ['profile','vocab','errors','listen'])save(k);
   $('#impSt').textContent=`Готово: ${S.vocab.items.length} ${plural(S.vocab.items.length,['фраза','фразы','фраз'])}, ${Object.keys(S.errors.items).length} ${plural(Object.keys(S.errors.items).length,['правило','правила','правил'])} в ошибках.`;
   onb={level:S.profile.level||onb.level,goal:S.profile.goal||onb.goal,mic:S.profile.mic||onb.mic,dg:S.profile.dailyGoal||20};renderOnb();
   $('#impText').value='';setTimeout(()=>{$('#impBox').hidden=true;$('#onbHint').textContent='Прогресс перенесён. Проверьте уровень и цель и нажмите «'+$('#onbStart').textContent+'».'},1800);
@@ -1886,22 +1887,34 @@ function finishDrill(silent){
 let lsn={phase:'pick'};
 function openListen(){lsn={phase:'pick'};show('listen');renderListen()}
 $('#listenBack').addEventListener('click',()=>openMain('home'));
+const MAX_DIALOGS=40;
+function dScore(it){const q=it.questions||[];const n=Object.keys(it.ans||{}).length;return n<q.length?null:q.filter((x,i)=>it.ans[i]===x.answer).length}
+function savedDialogsHtml(){
+  const items=S.listen.items;
+  if(!items.length)return '';
+  const M=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+  return `<div class="dcard" style="margin-top:16px"><h2 style="font-size:20px;margin-bottom:4px">Мои диалоги</h2><p class="muted" style="margin:0 0 10px;font-size:14px">Сохраняются последние ${MAX_DIALOGS}. Возвращайтесь к ним, пока не начнёте понимать на слух без текста.</p>
+  <div class="dlist">${items.map(it=>{const d=new Date(it.created);const sc=dScore(it);const sit=sitById(it.sit);
+    return `<div style="align-items:center"><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><br><span class="muted" style="font-size:14px">${esc(sit?sit.title:'')} · ${d.getDate()} ${M[d.getMonth()]}${it.plays?` · прослушан ${it.plays} ${plural(it.plays,['раз','раза','раз'])}`:''}${sc!==null?` · ответы ${sc} из ${it.questions.length}`:''}</span></span><button type="button" class="btn sm" data-lopen="${esc(it.id)}">Открыть</button><button type="button" class="chipbtn" data-ldel="${esc(it.id)}" aria-label="Удалить диалог">${ICON.del}</button></div>`}).join('')}</div></div>`;
+}
+function curItem(){return lsn.id?S.listen.items.find(x=>x.id===lsn.id):null}
 function renderListen(){
   const box=$('#listenBox');
   if(lsn.phase==='pick'){
     box.innerHTML=`<div class="dcard"><h2 style="font-size:24px;margin-bottom:6px">Диалог на слух</h2><p class="muted" style="margin:0">Два человека разговаривают 1–2 минуты. Сначала только слушайте, потом ответьте на 3 вопроса. Текст можно открыть, если совсем непонятно.</p>
     <div class="lchips"><button type="button" class="chipbtn on" data-lsit="random">Любая ситуация</button>${SITS.map(s=>`<button type="button" class="chipbtn" data-lsit="${s.id}">${esc(s.title)}</button>`).join('')}</div>
-    ${TTS?'':'<p class="muted" style="font-size:15px">Голос недоступен в этом окне — диалог будет только текстом.</p>'}</div>`;
+    ${TTS?'':'<p class="muted" style="font-size:15px">Голос недоступен в этом окне — диалог будет только текстом.</p>'}</div>
+    ${savedDialogsHtml()}`;
     return;
   }
   if(lsn.phase==='loading'){box.innerHTML=`<div class="dcard muted" style="display:flex;gap:10px;align-items:center"><span class="dots"><i></i><i></i><i></i></span>Сочиняю диалог «${esc(lsn.sit.title)}»…</div>`;return}
   if(lsn.phase==='fail'){box.innerHTML=`<div class="dcard"><p>${esc(lsn.err)}</p><div class="dact"><button type="button" class="btn" id="lsnRetry">Повторить</button><button type="button" class="btn ghost" id="lsnPick">Другая ситуация</button></div></div>`;return}
   const D=lsn.d;const showText=lsn.showText||!TTS;
   box.innerHTML=`<div class="player" id="lsnPlayer"></div>
-  <div class="dact"><button type="button" class="chipbtn${showText?' on':''}" id="lsnText" ${TTS?'':'disabled'}>${ICON.eye}${showText?'Скрыть текст':'Показать текст'}</button>${showText?`<button type="button" class="chipbtn${lsn.showRu?' on':''}" id="lsnRu">${ICON.tr}Перевод</button>`:''}</div>
+  <div class="dact"><button type="button" class="chipbtn" id="lsnList">← Все диалоги</button><button type="button" class="chipbtn${showText?' on':''}" id="lsnText" ${TTS?'':'disabled'}>${ICON.eye}${showText?'Скрыть текст':'Показать текст'}</button>${showText?`<button type="button" class="chipbtn${lsn.showRu?' on':''}" id="lsnRu">${ICON.tr}Перевод</button>`:''}</div>
   ${showText?`<div class="dlg">${D.lines.map((l,i)=>`<div class="ln" data-ln="l${i}"><b>${esc(D.speakers[l.s]?.name||'')}</b><div class="p" lang="pt-PT">${esc(l.pt)}</div>${lsn.showRu?`<div class="r">${esc(l.ru)}</div>`:''}</div>`).join('')}</div>`:''}
   <div class="qs">${D.questions.map((q,qi)=>`<div class="q"><p>${qi+1}. ${esc(q.q)}</p><div class="opts2">${q.options.map((o,oi)=>{const a=lsn.ans[qi];const cls=a===undefined?'':oi===q.answer?'right':oi===a?'bad':'';return `<button type="button" data-q="${qi}" data-o="${oi}" class="${cls}" ${a!==undefined?'disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`).join('')}</div>
-  ${Object.keys(lsn.ans).length===D.questions.length?`<div class="dcard" style="margin-top:20px"><b style="font-size:19px">Правильно ${D.questions.filter((q,i)=>lsn.ans[i]===q.answer).length} из ${D.questions.length}</b><p class="muted" style="margin:6px 0 0">Послушайте диалог ещё раз с открытым текстом — так лучше запоминаются фразы.</p><div class="dact"><button type="button" class="btn" id="lsnNew">Новый диалог</button><button type="button" class="btn ghost" id="lsnHome">На главную</button></div></div>`:''}`;
+  ${Object.keys(lsn.ans).length===D.questions.length?`<div class="dcard" style="margin-top:20px"><b style="font-size:19px">Правильно ${D.questions.filter((q,i)=>lsn.ans[i]===q.answer).length} из ${D.questions.length}</b><p class="muted" style="margin:6px 0 0">Послушайте диалог ещё раз с открытым текстом — так лучше запоминаются фразы.</p><div class="dact"><button type="button" class="btn ghost" id="lsnRetake">Ответить заново</button><button type="button" class="btn" id="lsnNew">Новый диалог</button><button type="button" class="btn ghost" id="lsnHome">На главную</button></div></div>`:''}`;
   renderListenPlayer();
 }
 function renderListenPlayer(){
@@ -1927,18 +1940,27 @@ Reply with only JSON: {"title":"short Russian title","speakers":[{"name":"","g":
     if(lines.length<3)throw{code:'invalid_json'};
     const v0=sp[0].g==='m'?'buttery':'airy';let v1=sp[1].g==='m'?'rounded':'glassy';if(sp[0].g===sp[1].g&&sp[0].g==='m')v1='rounded';
     sp[0].voice=v0;sp[1].voice=v1;
-    lsn={phase:'ready',sit,d:{title:String(r.title||sit.title),speakers:sp,lines,questions:qs},ans:{},showText:false,showRu:false,playing:false};
+    const item={id:uid(),created:Date.now(),sit:sit.id,title:String(r.title||sit.title),speakers:sp,lines,questions:qs,ans:{},plays:0};
+    S.listen.items.unshift(item);S.listen.items=S.listen.items.slice(0,MAX_DIALOGS);save('listen');
+    lsn={phase:'ready',sit,id:item.id,d:item,ans:{},showText:false,showRu:false,playing:false};
     renderListen();
   }catch(e){lsn={phase:'fail',sit,err:errText(e)};renderListen()}
 }
 function playDialog(){
   const D=lsn.d;if(!TTS||!D)return;
+  const it=curItem();if(it){it.plays=(it.plays||0)+1;save('listen')}
   lsn.playing=true;renderListenPlayer();
   TTS.speak(D.lines.map((l,i)=>({text:l.pt,voice:D.speakers[l.s].voice,language:'pt-PT',id:'l'+i})),{rate:speedRate()}).catch(()=>{}).finally(()=>{lsn.playing=false;renderListenPlayer();hlLine(null)});
 }
 $('#listenBox').addEventListener('click',e=>{
   const s=e.target.closest('[data-lsit]');
   if(s){const id=s.dataset.lsit;const sit=id==='random'?SITS[Math.floor(Math.random()*SITS.length)]:sitById(id);genDialog(sit);return}
+  const lo=e.target.closest('[data-lopen]');
+  if(lo){const it=S.listen.items.find(x=>x.id===lo.dataset.lopen);if(it){const done=dScore(it)!==null;lsn={phase:'ready',sit:sitById(it.sit)||SITS[0],id:it.id,d:it,ans:{...(it.ans||{})},showText:done,showRu:false,playing:false};renderListen();$('#v-listen').scrollTop=0}return}
+  const ld=e.target.closest('[data-ldel]');
+  if(ld){if(ld.dataset.armed){S.listen.items=S.listen.items.filter(x=>x.id!==ld.dataset.ldel);save('listen');renderListen()}else{ld.dataset.armed='1';ld.textContent='Удалить?';ld.style.color='var(--bad)'}return}
+  if(e.target.closest('#lsnList')){if(TTS&&speaking)TTS.stop().catch(()=>{});lsn={phase:'pick'};renderListen();return}
+  if(e.target.closest('#lsnRetake')){lsn.ans={};lsn.showText=false;const it=curItem();if(it){it.ans={};save('listen')}renderListen();return}
   if(e.target.closest('#lsnPlay')){if(lsn.playing)TTS.stop().catch(()=>{});else playDialog();return}
   if(e.target.closest('#lsnSpeed')){S.profile.speed=S.profile.speed==='slow'?'normal':'slow';save('profile');try{TTS?.setRate?.(speedRate())?.catch?.(()=>{})}catch(x){}renderListenPlayer();return}
   if(e.target.closest('#lsnText')){lsn.showText=!lsn.showText;renderListen();return}
@@ -1949,6 +1971,7 @@ $('#listenBox').addEventListener('click',e=>{
   if(e.target.closest('#lsnHome')){openMain('home');return}
   const q=e.target.closest('[data-q]');
   if(q){const qi=+q.dataset.q;if(lsn.ans[qi]!==undefined)return;lsn.ans[qi]=+q.dataset.o;
+    const it=curItem();if(it){it.ans={...lsn.ans};save('listen')}
     if(Object.keys(lsn.ans).length===lsn.d.questions.length){addActivity(3);if(!lsn.showText)lsn.showText=true}
     renderListen()}
 });
