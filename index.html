@@ -932,7 +932,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0.5';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0.6';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1791,7 +1791,7 @@ function sendUser(text){
   for(const x of L.msgs)if(x.role==='t')x.revealed=true;
   const m={id:uid(),role:'u',text,anStatus:'loading',an:null};
   L.msgs.push(m);addActivity(1);save('lesson');
-  analyze(m);tutorTurn();
+  const ap=analyze(m);tutorTurn(ap);
 }
 
 /* ---------- Claude calls ---------- */
@@ -1831,7 +1831,7 @@ ${errs?`- The learner often gets these wrong. Without saying so, ask questions w
 Reply with only JSON:
 {"pt":"your line in PT-PT","ru":"Russian translation of your line","hint_pt":"a short natural answer the learner could give, at level ${l.id}","hint_ru":"Russian translation of hint_pt"${!s&&first?',"name":"character first name","role_ru":"character role in Russian, 2-4 words"':''}}`;
 }
-async function tutorTurn(){
+async function tutorTurn(waitFor){
   const L=S.lesson.lesson;if(!L)return;
   busy=true;tErr=null;renderConv();refreshMicUi();
   const lessonId=L.id;
@@ -1841,6 +1841,8 @@ async function tutorTurn(){
   try{
     const r=await sample.json(tutorPrompt(L),{modelTier:'quick',cache:false,signal:ctl.signal});
     if(S.lesson.lesson?.id!==lessonId)return;
+    // Show the learner's analysis first: hold the reply until it is ready (at most 30 s).
+    if(waitFor&&!S.profile?.quiet){await Promise.race([waitFor.catch(()=>{}),new Promise(res=>setTimeout(res,30000))]);if(S.lesson.lesson?.id!==lessonId)return}
     const pt=String(r?.pt||'').trim();if(!pt)throw{code:'invalid_json'};
     if(!sitById(L.sit)&&r.name&&!L.name){L.name=String(r.name).slice(0,40);L.role=String(r.role_ru||'').slice(0,60);$('#hName').textContent=L.name;$('#hRole').textContent=L.role||L.custom}
     const m={id:uid(),role:'t',pt,ru:String(r.ru||''),hint_pt:String(r.hint_pt||''),hint_ru:String(r.hint_ru||'')};
