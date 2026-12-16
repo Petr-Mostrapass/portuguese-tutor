@@ -795,6 +795,14 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 function plural(n,f){const a=Math.abs(n)%100,b=a%10;if(a>10&&a<20)return f[2];if(b>1&&b<5)return f[1];if(b===1)return f[0];return f[2]}
 const sitById=id=>SITS.find(s=>s.id===id);
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ç\s'-]/g,' ').replace(/\s+/g,' ').trim();
+const NUMW={um:'1',uma:'1',dois:'2',duas:'2',tres:'3',quatro:'4',cinco:'5',seis:'6',sete:'7',oito:'8',nove:'9',dez:'10',onze:'11',doze:'12',treze:'13',catorze:'14',quinze:'15',dezasseis:'16',dezassete:'17',dezoito:'18',dezanove:'19',vinte:'20',trinta:'30',cem:'100',cento:'100',meio:'0.5',meia:'0.5'};
+const UNITW={kg:'kg',quilo:'kg',quilos:'kg',quilograma:'kg',quilogramas:'kg',g:'g',grama:'g',gramas:'g',l:'l',litro:'l',litros:'l',euro:'eur',euros:'eur','€':'eur',h:'h',hora:'h',horas:'h',min:'min',minuto:'min',minutos:'min','%':'pct',porcento:'pct'};
+// Speech recognition writes numbers and units as digits/abbreviations ("1 kg", "2€", "10h").
+// Map both sides to the same tokens so "um quilo" and "1 kg" compare equal.
+function spokenTokens(t){
+  const x=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)([a-z€%])/g,'$1 $2').replace(/([€%])/g,' $1 ').replace(/\bpor cento\b/g,'porcento');
+  return x.replace(/[^a-z0-9\u00e7€%.\s'-]/g,' ').replace(/\.(?!\d)/g,' ').split(/\s+/).filter(Boolean).map(w=>NUMW[w]||UNITW[w]||w);
+}
 const ico=(k,sz)=>ICON[k].replace('<svg',`<svg width="${sz||18}" height="${sz||18}"`);
 
 /* ---------- State & storage ---------- */
@@ -1112,8 +1120,8 @@ async function finishDictation(){
 }
 function compareWords(target,said){
   const tw=String(target).split(/\s+/).filter(Boolean);
-  const pool=norm(said).split(' ').filter(Boolean);
-  const words=tw.map(w=>{const n=norm(w);if(!n)return{w,ok:true,skip:true};const i=pool.indexOf(n);if(i>=0){pool.splice(i,1);return{w,ok:true}}return{w,ok:false}});
+  const pool=spokenTokens(said);
+  const words=tw.map(w=>{const ts=spokenTokens(w);if(!ts.length)return{w,ok:true,skip:true};const ok=ts.every(n=>{const i=pool.indexOf(n);if(i>=0){pool.splice(i,1);return true}return false});return{w,ok}});
   const real=words.filter(x=>!x.skip);
   return{words,ok:real.filter(x=>x.ok).length,total:real.length};
 }
@@ -1441,7 +1449,7 @@ function anPrompt(L,m){
   return `You are a kind but precise teacher of European Portuguese (Portugal, PT-PT) for a Russian speaker at level ${l.id}. Check ONE learner utterance from a role-play.
 The other person had just said: "${prev}"
 The learner said: "${m.text}"
-The text comes from speech recognition or quick typing: ignore punctuation, capital letters and missing accent marks, and never correct those.
+The text comes from speech recognition or quick typing: ignore punctuation, capital letters and missing accent marks, and never correct those. Speech recognition also writes numbers and units as digits and abbreviations ("1 kg" for "um quilo", "2 €" for "dois euros", "10h" for "dez horas"): treat them as the spoken words, never count that as a mistake and never mention it.
 Correct only real mistakes: grammar (verb forms, tenses, agreement, gender, articles, prepositions and contractions), a wrong or non-existent word, word order, and Brazilian-only forms that sound wrong in Portugal (gerund instead of "a + infinitivo", BR words like trem, ônibus, café da manhã, celular, banheiro). At most 3 fixes, most important first. If it is understandable and correct, return no fixes.
 For each fix: "wrong" = the exact words copied from the learner's text ("" if a word is missing), "right" = the replacement exactly as it appears in "corrected", "why" = ONE short simple sentence in Russian with the rule name in brackets, e.g. «Ontem — это прошлое, поэтому vou меняется на fui (Pretérito Perfeito)», "rule" = a short reusable Russian name of the rule, 2-5 words, e.g. «Прошедшее время глаголов», «Род существительных», «Предлог em + артикль», «Бразильская форма».
 If the learner spoke Russian (fully or mostly), set "language":"ru", put the natural PT-PT way to say it at their level in "translation" and its Russian back-translation in "translation_ru", with no fixes.
@@ -1650,12 +1658,12 @@ async function drillCheck(){
   const it=d.items[d.i];
   d.phase='checking';d.res[d.i]={ans};renderDrill();
   let res;
-  if(norm(ans)===norm(it.pt))res={v:'correct',note:'',fixed:''};
+  if(spokenTokens(ans).join(' ')===spokenTokens(it.pt).join(' '))res={v:'correct',note:'',fixed:''};
   else{
     const sample=await getSample();
     try{
       if(!sample)throw{code:'no_sample'};
-      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
+      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
       const v=['correct','close','wrong'].includes(j?.verdict)?j.verdict:'wrong';
       res={v,note:String(j?.note||''),fixed:String(j?.fixed||'')};
     }catch(e){
