@@ -774,6 +774,24 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 .ctab tbody th{font-size:15px;font-weight:600;white-space:nowrap}.ctab tbody th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .cf{border:0;background:var(--surf2);border-radius:10px;padding:6px 10px;font-size:17px;font-weight:600;color:var(--ink);min-height:38px}
 .cf:hover{background:var(--pri2)}
+.ctab thead th small{display:block;font-weight:400;font-size:11px}
+:root{--c-ar:light-dark(#2059d8,#7fa6ff);--c-er:light-dark(#138a3e,#5bd68a);--c-ir:light-dark(#c2410c,#ff9a5c);--c-irr:light-dark(#8b2fc9,#c99bff)}
+.e-ar{color:var(--c-ar)}.e-er{color:var(--c-er)}.e-ir{color:var(--c-ir)}.e-irr{color:var(--c-irr);text-decoration:underline dotted;text-underline-offset:3px}
+.cf b,.ef b{font-weight:700}
+.endgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.endgrid{grid-template-columns:minmax(0,1fr)}}
+.gend{border-radius:16px;overflow:hidden;border:2px solid var(--c);background:var(--surf)}
+.g-ar{--c:var(--c-ar)}.g-er{--c:var(--c-er)}.g-ir{--c:var(--c-ir)}
+.endhead{background:var(--c);color:light-dark(#fff,#0a1022);padding:8px 14px;font-size:14px}
+.endhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.endhead b{font-size:22px}.endhead>span{white-space:nowrap}
+.etab{width:100%;border-collapse:collapse}
+.etab th,.etab td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.etab thead th{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.2;vertical-align:bottom}
+.etab thead th small{display:block;text-transform:none;font-weight:400;font-style:italic;letter-spacing:0}
+.etab tbody th{font-size:13px;color:var(--mut);font-weight:500}
+.ef{border:0;background:transparent;padding:2px 0;font-size:17px;color:var(--ink);cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.ctab{min-width:0}.ctab th,.ctab td{padding:5px 3px}.ctab tbody th{font-size:13px;white-space:normal}.ctab tbody th small{display:none}.ctab thead th{font-size:11px}.cf{font-size:15px;padding:5px 6px;min-height:34px}}
+.ef .st{color:var(--ink)}
 .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surf);border-radius:14px;box-shadow:var(--sh);padding:10px 14px}
 .wrow .p{font-size:17px;font-weight:600}.wrow .r{color:var(--mut);font-size:14px}.wrow .acts{display:flex;gap:6px}
 .ltag{display:inline-block;font-size:12px;font-weight:600;color:var(--pri);background:var(--pri2);border-radius:999px;padding:2px 10px;margin-bottom:6px}
@@ -1086,7 +1104,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.0.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2633,6 +2651,24 @@ function saveUpload(){
 }
 
 /* ---------- Grammar ---------- */
+// Colour coding of verb groups: -ar blue, -er green, -ir orange; forms that break the rule are purple.
+const TSHORT={pres:'сейчас',perf:'один раз',imperf:'раньше, бывало'};
+function regGroup(v){const b=v==='pôr'?'er':v.slice(-2);return ['ar','er','ir'].includes(b)?b:'er'}
+function formHtml(v,t,i){
+  const f=conjugate(v,t)[i];const base=v==='pôr'?'por':v;const g=regGroup(base);
+  const regular=END[g]?.[t]?base.slice(0,-2)+END[g][t][i]:null;
+  if(regular===f){const e=END[g][t][i];return `${esc(f.slice(0,f.length-e.length))}<b class="e-${g}">${esc(e)}</b>`}
+  if(t==='perf'&&PERF_EU[v]&&i===0)return `${esc(f.slice(0,-2))}<b class="e-${g}">${esc(f.slice(-2))}</b>`;
+  return `<b class="e-irr" title="особая форма">${esc(f)}</b>`;
+}
+function endingsHtml(){
+  const ex={ar:['falar','говорить'],er:['comer','есть'],ir:['abrir','открывать']};
+  return `<div class="today"><div class="th"><h2>Окончания одним взглядом</h2></div>
+  <p class="muted" style="margin:-6px 0 12px;font-size:14px">У правильных глаголов основа не меняется: отбросьте -ar, -er или -ir и добавьте окончание. Нажмите на окончание, чтобы услышать полную форму (falo, falei, falava…). Цвета те же, что в таблице выше.</p>
+  <div class="endgrid">${['ar','er','ir'].map(g=>`<div class="gend g-${g}"><div class="endhead"><b>-${g.toUpperCase()}</b><span>например <span lang="pt-PT">${ex[g][0]} → ${ex[g][0].slice(0,-2)}-</span></span></div>
+    <table class="etab"><thead><tr><th></th>${TENSES.map(t=>`<th>${t.id==='imperf'?'раньше':TSHORT[t.id]}<small>${t.pt.replace('Pretérito ','').toLowerCase()}</small></th>`).join('')}</tr></thead>
+    <tbody>${PERSONS.map((p,i)=>`<tr><th>${esc(p.pt.split(' / ')[0])}</th>${TENSES.map(t=>{const e=END[g][t.id][i];const stem=ex[g][0].slice(0,-2);return `<td lang="pt-PT"><button type="button" class="ef" data-cf="${esc(p.pt.split(' / ')[0]+' '+stem+e)}" title="${esc(stem+e)}"><b class="e-${g}">-${e}</b></button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}</div></div>`;
+}
 let gsel={verb:'ser',tenses:['pres','perf','imperf'],group:'irr'};
 function renderGrammar(){
   const irr=Object.keys(IRREG),reg=REGULAR.map(v=>v[0]);
@@ -2644,9 +2680,10 @@ function renderGrammar(){
   <h3 style="font-size:16px;margin:8px 0">Правильные глаголы <span class="muted" style="font-weight:400">— образцы -ar, -er, -ir</span></h3><div class="lchips" style="margin:0 0 16px">${reg.map(chip).join('')}</div>
   <div class="today">
     <div class="th"><h2>Глагол: <span lang="pt-PT">${esc(v)}</span> <span class="muted" style="font-weight:400;font-size:16px">— ${esc(verbRu(v))}${IRREG[v]?' · неправильный':' · правильный'}</span></h2></div>
-    <div class="scroll"><table class="ctab"><thead><tr><th></th>${TENSES.map(t=>`<th>${t.pt}</th>`).join('')}</tr></thead><tbody>${PERSONS.map((p,i)=>`<tr><th lang="pt-PT">${p.pt}<small>${p.ru}</small></th>${TENSES.map(t=>{const f=conjugate(v,t.id)[i];return `<td><button type="button" class="cf vo-any" data-cf="${esc(p.pt.split(' / ')[0]+' '+f)}" lang="pt-PT">${esc(f)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="muted" style="font-size:14px;margin:10px 0 0">${IRREG[v]?'Формы, которые отличаются от правил, нужно просто запомнить.':`Правильный глагол на -${v.slice(-2)}: по этому образцу спрягаются все такие глаголы.`} В Португалии вместо «vós» говорят «vocês».</p>
+    <div class="scroll"><table class="ctab"><thead><tr><th></th>${TENSES.map(t=>`<th>${t.pt}<small>${TSHORT[t.id]}</small></th>`).join('')}</tr></thead><tbody>${PERSONS.map((p,i)=>`<tr><th lang="pt-PT">${p.pt}<small>${p.ru}</small></th>${TENSES.map(t=>{const f=conjugate(v,t.id)[i];return `<td><button type="button" class="cf vo-any" data-cf="${esc(p.pt.split(' / ')[0]+' '+f)}" lang="pt-PT">${formHtml(v,t.id,i)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">${IRREG[v]?'Окончание по правилу выделено цветом группы, <b class="e-irr">особые формы</b> — фиолетовым: их нужно просто запомнить.':`Правильный глагол на -${v.slice(-2)}: основа не меняется, а окончание (выделено цветом) — как у всех глаголов на -${v.slice(-2)}.`} В Португалии вместо «vós» говорят «vocês».</p>
   </div>
+  ${endingsHtml()}
   <div class="acts3" style="margin-bottom:20px">${TENSES.map(t=>`<div class="act" style="cursor:default"><b>${t.pt}</b><span style="color:var(--pri);font-weight:600">${t.ru}</span><span>${esc(t.use)}</span></div>`).join('')}</div>
   <div class="today"><div class="th"><h2>Проверить себя</h2></div>
     <p class="muted" style="margin:-6px 0 10px;font-size:14px">10 вопросов: программа называет глагол, лицо и время — вы пишете форму. Ошибки попадут в «Мои ошибки».</p>
