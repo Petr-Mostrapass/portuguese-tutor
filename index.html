@@ -931,7 +931,7 @@ function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really u
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='2.0.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0.2';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2138,7 +2138,7 @@ function renderListen(){
   <div class="dact"><button type="button" class="chipbtn" id="lsnList">← Все диалоги</button><button type="button" class="chipbtn${showText?' on':''}" id="lsnText" ${TTS?'':'disabled'}>${ICON.eye}${showText?'Скрыть текст':'Показать текст'}</button>${showText?`<button type="button" class="chipbtn${lsn.showRu?' on':''}" id="lsnRu">${ICON.tr}Перевод</button>`:''}</div>
   ${showText?`<div class="dlg">${D.lines.map((l,i)=>`<div class="ln" data-ln="l${i}"><b>${esc(D.speakers[l.s]?.name||'')}</b><div class="p" lang="pt-PT">${esc(l.pt)}</div>${lsn.showRu?`<div class="r">${esc(l.ru)}</div>`:''}</div>`).join('')}</div>`:''}
   <div class="qs">${D.questions.map((q,qi)=>`<div class="q"><p>${qi+1}. ${esc(q.q)}</p><div class="opts2">${q.options.map((o,oi)=>{const a=lsn.ans[qi];const cls=a===undefined?'':oi===q.answer?'right':oi===a?'bad':'';return `<button type="button" data-q="${qi}" data-o="${oi}" class="${cls}" ${a!==undefined?'disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`).join('')}</div>
-  ${Object.keys(lsn.ans).length===D.questions.length?`<div class="dcard" style="margin-top:20px"><b style="font-size:19px">Правильно ${D.questions.filter((q,i)=>lsn.ans[i]===q.answer).length} из ${D.questions.length}</b><p class="muted" style="margin:6px 0 0">Послушайте диалог ещё раз с открытым текстом — так лучше запоминаются фразы.</p><div class="dact"><button type="button" class="btn ghost" id="lsnRetake">Ответить заново</button><button type="button" class="btn" id="lsnNew">Новый диалог</button><button type="button" class="btn ghost" id="lsnHome">На главную</button></div></div>`:''}`;
+  ${Object.keys(lsn.ans).length===D.questions.length?`<div class="dcard" style="margin-top:20px"><b style="font-size:19px">Правильно ${D.questions.filter((q,i)=>lsn.ans[i]===q.answer).length} из ${D.questions.length}</b><p class="muted" style="margin:6px 0 0">Послушайте диалог ещё раз${lsn.showText||!TTS?'':' — сначала без текста, потом, если что-то осталось непонятным, нажмите «Показать текст» вверху'}.</p><div class="dact"><button type="button" class="btn ghost" id="lsnRetake">Ответить заново</button><button type="button" class="btn" id="lsnNew">Новый диалог</button><button type="button" class="btn ghost" id="lsnHome">На главную</button></div></div>`:''}`;
   renderListenPlayer();
 }
 function renderListenPlayer(){
@@ -2181,7 +2181,7 @@ $('#listenBox').addEventListener('click',e=>{
   const s=e.target.closest('[data-lsit]');
   if(s){const id=s.dataset.lsit;const sit=id==='random'?SITS[Math.floor(Math.random()*SITS.length)]:sitById(id);genDialog(sit);return}
   const lo=e.target.closest('[data-lopen]');
-  if(lo){const it=S.listen.items.find(x=>x.id===lo.dataset.lopen);if(it){const done=dScore(it)!==null;lsn={phase:'ready',sit:sitById(it.sit)||SITS[0],id:it.id,d:it,ans:{...(it.ans||{})},showText:done,showRu:false,playing:false};renderListen();$('#v-listen').scrollTop=0}return}
+  if(lo){const it=S.listen.items.find(x=>x.id===lo.dataset.lopen);if(it){const done=dScore(it)!==null;lsn={phase:'ready',sit:sitById(it.sit)||SITS[0],id:it.id,d:it,ans:{...(it.ans||{})},showText:false,showRu:false,playing:false};renderListen();$('#v-listen').scrollTop=0}return}
   const ld=e.target.closest('[data-ldel]');
   if(ld){if(ld.dataset.armed){S.listen.items=S.listen.items.filter(x=>x.id!==ld.dataset.ldel);save('listen');renderListen()}else{ld.dataset.armed='1';ld.textContent='Удалить?';ld.style.color='var(--bad)'}return}
   if(e.target.closest('#lsnList')){if(TTS&&speaking)TTS.stop().catch(()=>{});lsn={phase:'pick'};renderListen();return}
@@ -2197,7 +2197,7 @@ $('#listenBox').addEventListener('click',e=>{
   const q=e.target.closest('[data-q]');
   if(q){const qi=+q.dataset.q;if(lsn.ans[qi]!==undefined)return;lsn.ans[qi]=+q.dataset.o;
     const it=curItem();if(it){it.ans={...lsn.ans};save('listen')}
-    if(Object.keys(lsn.ans).length===lsn.d.questions.length){addActivity(3);if(!lsn.showText)lsn.showText=true}
+    if(Object.keys(lsn.ans).length===lsn.d.questions.length){addActivity(3)}
     renderListen()}
 });
 
