@@ -204,6 +204,7 @@ button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-break:normal;hyphens:none}
 [hidden]{display:none!important}
+.ver{margin:28px 0 0;text-align:center;font-size:13px;color:var(--mut)}
 :root:not(.sa) .sa-only{display:none!important}.sa .cl-only{display:none!important}
 #app{height:100dvh;display:flex;flex-direction:column}
 .view{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -320,6 +321,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <textarea id="impText" rows="4" style="width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);padding:10px;font:14px/1.4 monospace" aria-label="Прогресс"></textarea>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="impGo">Загрузить</button><button type="button" class="btn ghost" id="impCancel">Отмена</button><label class="btn ghost sa-only" style="cursor:pointer">Выбрать файл<input type="file" id="impFile" accept=".json,application/json" hidden></label><span class="st muted" id="impSt"></span></div>
     </div>
+    <p class="ver" data-ver id="verSet" hidden style="text-align:left;margin:16px 0 0"></p>
     <div class="onb-go">
       <button class="btn" id="onbStart" type="button" disabled>Начать</button><button class="btn ghost" id="onbCancel" type="button" hidden>Отмена</button>
       <span class="muted" id="onbHint" style="font-size:15px">Выберите уровень и цель</span>
@@ -424,6 +426,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
           <form id="customForm"><input id="customIn" maxlength="160" placeholder="Например: записаться к парикмахеру" aria-label="Своя ситуация"><button class="btn" type="submit">Начать</button></form>
         </div>
       </div>
+      <p class="ver" data-ver></p>
     </div>
   </div>
 
@@ -689,7 +692,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 
 <script>
 {
-const SA=!!window.__standalone;const SAX=window.__sa||null;
+const SA=!!window.__standalone;
+const APP_VERSION='1.5';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -980,7 +984,7 @@ function openOnb(edit){
   onb={level:p.level||null,goal:p.goal||null,mic:p.mic||null,dg:p.dailyGoal||20};
   $('#onbTitle').textContent=edit?'Настройки обучения':'Olá! Давайте познакомимся';
   $('#onbStart').textContent=edit?'Сохранить':'Начать';
-  $('#setExtra').hidden=!edit;$('#onbCancel').hidden=!edit;
+  $('#setExtra').hidden=!edit;$('#verSet').hidden=!edit;$('#onbCancel').hidden=!edit;
   if(edit){$('#remOn').checked=!!p.remindAt;$('#remAt').value=p.remindAt||'11:00';$('#setListen').checked=!!p.listenFirst;$('#setQuiet').checked=!!p.quiet;remHint();if(SA){renderModels();renderVoices();renderUsage()}}
   $('#impBox').hidden=true;$('#expSt').textContent='Словарь, ошибки, уровень и серия дней — чтобы перенести их в отдельную программу или на телефон.';
   if(SA){$('#keyIn').value='';const k=SAX.cfg.key;keySt(k?`Ключ сохранён (…${k.slice(-4)}). Чтобы заменить, вставьте новый.`:'Без ключа репетитор не сможет отвечать.',k?'ok':'muted')}
@@ -1807,6 +1811,14 @@ $('#listenBox').addEventListener('click',e=>{
     renderListen()}
 });
 
+/* ---------- Version ---------- */
+(function(){
+  const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const [y,m,d]=BUILD_DATE.split('-').map(Number);
+  const date=y?`${d} ${M[m-1]} ${y}`:BUILD_DATE;
+  const txt=`Версия ${APP_VERSION} от ${date} · ${SA?'отдельная программа':'версия внутри Claude'}`;
+  document.querySelectorAll('[data-ver]').forEach(el=>{el.textContent=txt});
+})();
 /* ---------- Boot ---------- */
 if(S.profile?.onboarded)route();else show('splash');
 if(!window.claude&&cur==='splash')route();
