@@ -617,6 +617,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
       <button type="button" data-s="normal" aria-pressed="true"><span class="s1">Обычно</span><span class="s2">1×</span></button>
       <button type="button" data-s="slow" aria-pressed="false"><span class="s1">Медленно</span><span class="s2">0,75×</span></button>
     </div>
+    <button type="button" class="iconbtn" id="phrBtn" aria-label="Фразы ситуации"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/></svg><span class="lbl">Фразы</span></button>
     <div class="modes"><button type="button" class="iconbtn" id="modesBtn" aria-haspopup="true" aria-expanded="false" aria-label="Режимы урока"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl">Режимы</span></button>
       <div class="pop" id="modesPop" hidden>
         <label class="tgl"><input type="checkbox" id="mListen"> <span><b>Сначала на слух</b><small>Текст реплики скрыт, пока вы его не откроете или не ответите</small></span></label>
@@ -715,6 +716,26 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
   <div class="dwrap" id="listenBox"></div>
 </section>
 
+<!-- Phrasebook sheet -->
+<div id="phrSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="phrTitle">
+  <div class="sheet-in">
+    <div class="sheet-h"><h2 id="phrTitle">Фразы ситуации</h2><button type="button" class="iconbtn" id="phrClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="muted" style="margin:0 0 12px;font-size:14px">Так говорят в Португалии. Нажмите «Послушать» и повторите вслух — или сразу скажите это репетитору.</p>
+    <div id="phrList" class="list"></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Так в Португалии не говорят</summary><div id="avoidList" class="list" style="margin-top:10px"></div></details>
+  </div>
+</div>
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:rgb(10 16 34/.45);display:flex;justify-content:flex-end;animation:fade .2s ease}
+.sheet-in{width:min(520px,100%);height:100%;overflow-y:auto;background:var(--bg);padding:16px 18px 32px;box-shadow:-10px 0 40px rgb(0 0 0/.2)}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sheet-h h2{font-size:22px}
+.prow{background:var(--surf);border-radius:14px;box-shadow:var(--sh);padding:12px 14px}
+.prow .p{font-size:17px;font-weight:600;line-height:1.35}.prow .r{color:var(--mut);font-size:14px;margin-top:2px}
+.prow .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.arow{display:flex;gap:10px;align-items:baseline;background:var(--surf);border-radius:12px;padding:8px 12px;font-size:15px}
+</style>
+
 <!-- Summary -->
 <style>
 #v-sum{overflow-y:auto}
@@ -737,9 +758,180 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 </div>
 
 <script>
+/* ---------- PT-PT phrasebook ---------- */
+// Everyday European Portuguese as people in Portugal actually say it.
+// Used in prompts (so Claude writes like a local) and shown to the learner in the lesson.
+const PB={
+general:[
+  ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро (до обеда) / Добрый день / Добрый вечер'],
+  ['Olá, tudo bem?','Привет, всё хорошо?'],
+  ['Tudo bem, obrigado. E consigo?','Всё хорошо, спасибо. А у вас? (вежливо)'],
+  ['Então, tudo bem?','Ну что, как дела? (дружески)'],
+  ['Se faz favor!','Будьте добры! (позвать официанта или продавца)'],
+  ['Desculpe, não percebi. Pode repetir?','Извините, я не понял. Можете повторить?'],
+  ['Pode falar mais devagar, se faz favor?','Можете говорить помедленнее?'],
+  ['Com licença.','Разрешите пройти. / Простите (в толпе)'],
+  ['Pronto, está bem.','Ну всё, хорошо. (очень частое «pronto»)'],
+  ['Se calhar…','Может быть… (очень португальское)'],
+  ['Pois é.','Вот именно. / Ну да.'],
+  ['Já está!','Готово!'],
+  ['Até já! / Até logo! / Até amanhã!','До скорого! / Пока! / До завтра!'],
+  ['Obrigado (мужчина) / Obrigada (женщина)','Спасибо — по роду говорящего'],
+  ['De nada. / Não tem de quê.','Не за что.']
+],
+cafe:[
+  ['Bom dia! Queria uma bica, se faz favor.','Доброе утро! Мне эспрессо, пожалуйста.'],
+  ['Era um galão e um pastel de nata.','Мне галау и паштел-де-ната.'],
+  ['Uma meia de leite, se faz favor.','Кофе с молоком (пополам), пожалуйста.'],
+  ['Um abatanado. / Um pingo.','Американо. / Эспрессо с каплей молока.'],
+  ['É para comer aqui ou para levar?','Здесь или с собой?'],
+  ['Para levar, se faz favor.','С собой, пожалуйста.'],
+  ['Queria uma tosta mista.','Мне тост с ветчиной и сыром.'],
+  ['Pago já ou no fim?','Платить сейчас или потом?'],
+  ['Mais alguma coisa?','Что-нибудь ещё?'],
+  ['É tudo, obrigado. Quanto é?','Это всё, спасибо. Сколько с меня?']
+],
+market:[
+  ['Bom dia! Queria um quilo de laranjas.','Доброе утро! Мне килограмм апельсинов.'],
+  ['Meio quilo de tomate, se faz favor.','Полкило помидоров, пожалуйста.'],
+  ['São de cá?','Они местные?'],
+  ['Quanto é o quilo?','Сколько стоит килограмм?'],
+  ['Pode ser destas?','Можно вот этих?'],
+  ['Estão boas para hoje?','Они на сегодня (спелые)?'],
+  ['Mais alguma coisa? — Não, é tudo.','Что-нибудь ещё? — Нет, всё.'],
+  ['Pode pôr num saco?','Можете положить в пакет?']
+],
+supermercado:[
+  ['Tem cartão Continente? / Tem cartão Poupa Mais?','У вас есть карта магазина?'],
+  ['Quer fatura com contribuinte?','Чек с вашим налоговым номером (NIF)?'],
+  ['Sim, se faz favor. O meu contribuinte é…','Да, пожалуйста. Мой номер…'],
+  ['Precisa de saco? — Não, obrigado, trouxe.','Нужен пакет? — Нет, спасибо, у меня с собой.'],
+  ['Pode ser com cartão? / Aceita MB Way?','Можно картой? / Принимаете MB Way?'],
+  ['Desculpe, onde é que estão os ovos?','Извините, где яйца?'],
+  ['Estão no corredor três, ao fundo.','В третьем ряду, в конце.'],
+  ['A fruta é para pesar aqui?','Фрукты нужно взвесить здесь?']
+],
+train:[
+  ['Queria um bilhete para o Porto, se faz favor.','Мне билет до Порту, пожалуйста.'],
+  ['Só ida ou ida e volta?','Только туда или туда-обратно?'],
+  ['No Alfa Pendular ou no Intercidades?','На Alfa Pendular или Intercidades?'],
+  ['A que horas é o próximo comboio?','Во сколько следующий поезд?'],
+  ['De que linha sai?','С какого пути отправляется?'],
+  ['Este comboio para em Coimbra?','Этот поезд останавливается в Коимбре?'],
+  ['Queria carregar o cartão Navegante.','Хочу пополнить карту Navegante.'],
+  ['Tem desconto para crianças?','Есть скидка для детей?']
+],
+restaurant:[
+  ['Boa noite. Tem mesa para dois?','Добрый вечер. Есть столик на двоих?'],
+  ['Qual é o prato do dia?','Какое блюдо дня?'],
+  ['O que é que me aconselha?','Что посоветуете?'],
+  ['Queria uma meia dose de bacalhau.','Мне половинную порцию трески.'],
+  ['Para beber? — Um copo de vinho da casa.','Пить? — Бокал домашнего вина.'],
+  ['Água fresca ou natural?','Воду холодную или комнатной температуры?'],
+  ['Isto do couvert é pago?','Эта закуска на столе платная?'],
+  ['A conta, se faz favor. / Pode trazer a conta?','Счёт, пожалуйста.'],
+  ['Estava tudo ótimo, obrigado.','Всё было отлично, спасибо.']
+],
+interview:[
+  ['Fale-me um pouco de si.','Расскажите немного о себе.'],
+  ['Qual é a sua experiência nesta área?','Какой у вас опыт в этой сфере?'],
+  ['Trabalho há quinze anos com dados.','Я пятнадцать лет работаю с данными.'],
+  ['Tem disponibilidade imediata?','Можете приступить сразу?'],
+  ['É contrato sem termo ou a prazo?','Бессрочный договор или срочный?'],
+  ['Prefiro trabalhar em regime híbrido.','Предпочитаю гибридный формат.'],
+  ['Qual é o horário?','Какой график?'],
+  ['Tem alguma pergunta para nós?','У вас есть вопросы к нам?']
+],
+neighbor:[
+  ['Olá! Sou o vizinho do quinto B.','Привет! Я сосед из 5B.'],
+  ['Mudámo-nos há pouco tempo.','Мы недавно переехали.'],
+  ['Então, tudo bem? Está frio hoje, hã?','Ну как, всё хорошо? Холодно сегодня, а?'],
+  ['Se precisar de alguma coisa, diga.','Если что-то нужно — скажите.'],
+  ['Moras aqui há muito tempo?','Ты давно здесь живёшь?'],
+  ['Bom fim de semana! / Até logo!','Хороших выходных! / Пока!']
+],
+loja:[
+  ['Bom dia. Tirei a senha A47.','Доброе утро. У меня талон A47.'],
+  ['Tem marcação? — Sim, às dez.','У вас запись? — Да, на десять.'],
+  ['Queria mudar a morada no meu NIF.','Хочу поменять адрес в моём NIF.'],
+  ['Que documentos é que preciso?','Какие документы нужны?'],
+  ['Falta o comprovativo de morada.','Не хватает подтверждения адреса.'],
+  ['Pode ser uma fatura da luz?','Подойдёт счёт за электричество?'],
+  ['Tem de pedir o atestado na Junta de Freguesia.','Справку нужно взять в местной администрации.'],
+  ['Pode passar-me uma segunda via?','Можете выдать дубликат?']
+],
+aima:[
+  ['Bom dia. Tenho marcação às nove e meia.','Доброе утро. У меня запись на 9:30.'],
+  ['Venho renovar a autorização de residência.','Я пришёл продлить вид на жительство.'],
+  ['Trouxe os documentos todos.','Я принёс все документы.'],
+  ['Falta-lhe o registo criminal.','Вам не хватает справки о несудимости.'],
+  ['Vamos fazer a recolha dos dados biométricos.','Сейчас снимем биометрию.'],
+  ['Quanto tempo demora a chegar o cartão?','Сколько ждать карточку?'],
+  ['Recebe uma notificação por email.','Вам придёт уведомление на почту.']
+],
+saude:[
+  ['Queria marcar uma consulta com o médico de família.','Хочу записаться к семейному врачу.'],
+  ['Qual é o seu número de utente?','Какой у вас номер пациента (utente)?'],
+  ['Está inscrito neste centro de saúde?','Вы прикреплены к этому центру здоровья?'],
+  ['Para quando? — O mais cedo possível.','На когда? — Как можно раньше.'],
+  ['Hoje já não há vagas.','На сегодня мест уже нет.'],
+  ['Se for urgente, ligue para o SNS 24.','Если срочно, звоните в SNS 24.']
+],
+farmacia:[
+  ['Boa tarde. Queria qualquer coisa para a garganta.','Добрый день. Мне что-нибудь от горла.'],
+  ['Precisa de receita?','Нужен рецепт?'],
+  ['Tem o genérico?','Есть дженерик?'],
+  ['Tem o cartão das Farmácias Portuguesas?','У вас есть карта аптек?'],
+  ['Tome um de oito em oito horas.','Принимайте по одной каждые восемь часов.'],
+  ['Quer com contribuinte?','Чек с налоговым номером?']
+],
+ctt:[
+  ['Queria enviar esta encomenda para o estrangeiro.','Хочу отправить эту посылку за границу.'],
+  ['Correio normal ou registado?','Обычной почтой или заказной?'],
+  ['Vim levantar uma encomenda. Tenho aqui o aviso.','Я пришёл забрать посылку. Вот извещение.'],
+  ['Tem o código de levantamento?','У вас есть код получения?'],
+  ['Quanto tempo demora a chegar?','Сколько идёт?'],
+  ['Pode pesar, se faz favor?','Можете взвесить?']
+],
+ferry:[
+  ['Olha, este barco vai para o Terreiro do Paço?','Слушай, этот паром идёт на Terreiro do Paço?'],
+  ['Apanhas sempre este barco?','Ты всегда ездишь этим паромом?'],
+  ['Hoje está cheio de gente!','Сегодня полно народу!'],
+  ['Trabalho em Lisboa, mas moro no Barreiro.','Работаю в Лиссабоне, а живу в Барейру.'],
+  ['O barco atrasou outra vez.','Паром опять опоздал.'],
+  ['Bom trabalho! Até amanhã!','Хорошего дня на работе! До завтра!']
+],
+school:[
+  ['Está? Bom dia, fala o pai do Miguel.','Алло? Доброе утро, это папа Мигела.'],
+  ['Estou a ligar por causa do meu filho.','Я звоню по поводу сына.'],
+  ['Ele hoje não vai à escola, está doente.','Он сегодня не пойдёт в школу, заболел.'],
+  ['Como é que justifico a falta?','Как оправдать пропуск?'],
+  ['Quando é a reunião de pais?','Когда родительское собрание?'],
+  ['Pode falar com a diretora de turma?','Можно поговорить с классным руководителем?']
+],
+condo:[
+  ['Boa tarde, sou do quinto B.','Добрый день, я из 5B.'],
+  ['O elevador está avariado outra vez.','Лифт опять сломался.'],
+  ['Há uma infiltração na casa de banho.','В ванной протечка.'],
+  ['O portão da garagem não abre.','Ворота гаража не открываются.'],
+  ['Quando é a próxima reunião de condomínio?','Когда следующее собрание жильцов?'],
+  ['As quotas pagam-se por transferência?','Взносы платятся переводом?']
+]};
+// Phrases learners use that people in Portugal don't (textbook or Brazilian Portuguese).
+const PT_AVOID=[
+  ['Oi','Olá'],['Legal','Fixe'],['Banheiro','Casa de banho'],['Trem','Comboio'],['Ônibus','Autocarro'],['Celular','Telemóvel'],
+  ['Café da manhã','Pequeno-almoço'],['Suco','Sumo'],['Geladeira','Frigorífico'],['Garçom','Empregado (зовут «Se faz favor!»)'],
+  ['Eu me chamo / Me dá','Chamo-me / Dê-me (местоимение после глагола)'],['Estou fazendo','Estou a fazer'],
+  ['Você (незнакомому человеку)','o senhor / a senhora или просто глагол'],['Entendi?','Percebi? / Percebe?'],
+  ['Quero… (в кафе, магазине)','Queria… / Era…, se faz favor'],['Como vai você?','Tudo bem? / Como está?'],['Alô (по телефону)','Está? / Estou sim?']
+];
+function phrasesFor(sitId){return [...(PB[sitId]||[]),...PB.general]}
+const PT_STYLE=`Sound like real people in Portugal today. Typical everyday expressions: ${PB.general.map(p=>p[0]).join(' | ')}. People and things you must NEVER use (textbook or Brazilian) and what to say instead: ${PT_AVOID.map(([a,b])=>a+' → '+b).join('; ')}. Object pronouns go after the verb in statements (chamo-me, dê-me, diz-me), as in Portugal. Use "se faz favor" as often as "por favor"; customers ask with "Queria…", "Era…", "Pode ser…?" rather than "Quero…"; staff say "Faça favor", "Diga", "Mais alguma coisa?".`;
+function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really use in this situation (use them where natural, adapted to the level): ${l.map(p=>p[0]).join(' | ')}.`:''}
+
 {
 const SA=!!window.__standalone;
-const APP_VERSION='1.9.1';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='2.0';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -766,6 +958,9 @@ const SITS=[
   {id:'ctt',title:'Посылка на почте CTT',name:'Sr. Paulo',role:'сотрудник почты CTT',voice:'rounded',en:'Sr. Paulo, a clerk at a CTT post office. The learner is sending or picking up a parcel.'},
   {id:'ferry',title:'Паром Барейру — Лиссабон',name:'Marta',role:'попутчица на пароме',voice:'airy',en:'Marta, a friendly commuter making small talk with the learner on the ferry from Barreiro to Lisbon (Terreiro do Paço). Informal, uses "tu".'},
   {id:'school',title:'Звонок в школу',name:'Professora Ana',role:'учительница',voice:'glassy',en:'Professora Ana, the class teacher at the learner\'s child\'s school, talking on the phone with the learner about the child (an absence, homework or a parents\' meeting).'},
+  {id:'supermercado',title:'Касса в супермаркете',name:'Joana',role:'кассир в Pingo Doce',voice:'airy',en:'Joana, a cashier at a Pingo Doce supermarket. She asks the usual checkout questions: store card, bag, NIF on the receipt (fatura com contribuinte), how the learner will pay.'},
+  {id:'farmacia',title:'В аптеке',name:'Dra. Helena',role:'фармацевт',voice:'glassy',en:'Dra. Helena, a pharmacist at a neighbourhood farmácia. The learner wants something for a sore throat or a cold, or brings a prescription.'},
+  {id:'aima',title:'Запись в AIMA',name:'Sr. Nuno',role:'сотрудник AIMA',voice:'rounded',en:'Sr. Nuno, a clerk at an AIMA office. The learner has an appointment to renew a residence permit: checking the appointment, the documents, biometrics and when the card will arrive. Polite, formal, a bit bureaucratic.'},
   {id:'condo',title:'Управляющий домом',name:'Sr. Rui',role:'администратор кондоминиума',voice:'buttery',en:'Sr. Rui, the administrator of the building\'s condomínio. The learner reports a problem (lift, leak, garage door) or asks about the next condo meeting.'}
 ];
 const PORTRAITS={
@@ -780,6 +975,9 @@ const PORTRAITS={
   ctt:{bg:'#fde0d8',skin:'#d9a37c',hair:'#2b2b2b',style:'short',shirt:'#c8352b',beard:'#2b2b2b'},
   ferry:{bg:'#d3e9f8',skin:'#c48e6a',hair:'#1f140d',style:'curly',shirt:'#2f7a5c'},
   school:{bg:'#fff0c9',skin:'#f0c8a6',hair:'#6b4a2e',style:'bob',shirt:'#8a3b6b',glasses:true},
+  supermercado:{bg:'#dff3e4',skin:'#f0c8a6',hair:'#3b2416',style:'long',shirt:'#2f8a5c'},
+  farmacia:{bg:'#e1f2e8',skin:'#e7b994',hair:'#5a3a24',style:'bun',shirt:'#ffffff',apron:'#2f8a5c',glasses:true},
+  aima:{bg:'#e3e6f0',skin:'#d9a37c',hair:'#2b2b2b',style:'short',shirt:'#3a4f8a',glasses:true},
   condo:{bg:'#e6e3dc',skin:'#e0b18e',hair:'#8d8a85',style:'bald',shirt:'#4a5878',beard:'#8d8a85'},
   custom:{bg:'#dde6fb',skin:'#eac0a0',hair:'#4a2e1d',style:'short',shirt:'#1f45a8'}
 };
@@ -815,6 +1013,9 @@ ctt:`<svg ${SV}><rect width="320" height="180" fill="#fbede8"/><rect y="156" wid
 ferry:`<svg ${SV}><rect width="320" height="180" fill="#d8ecf8"/><circle cx="60" cy="38" r="16" fill="#ffd34d"/><g fill="#c9b8a0"><rect x="150" y="80" width="22" height="30"/><rect x="176" y="70" width="18" height="40"/><rect x="198" y="84" width="26" height="26"/><rect x="228" y="76" width="16" height="34"/><rect x="248" y="88" width="30" height="22"/><path d="M200 84l6-10 6 10z"/></g><path d="M80 110V62M80 62l30 48M80 62l-30 48" stroke="#c0392b" stroke-width="3" fill="none"/><rect y="108" width="320" height="72" fill="#3e7fb8"/><path d="M20 160c10-4 20-4 30 0s20 4 30 0M200 168c10-4 20-4 30 0s20 4 30 0M120 150c10-4 20-4 30 0" stroke="#8cc0e6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M92 118h150l-18 24H110z" fill="#fff"/><rect x="92" y="124" width="150" height="5" fill="#1f45a8"/><rect x="128" y="98" width="80" height="20" rx="4" fill="#f4f6fb"/><g fill="#9fc6e8"><rect x="134" y="102" width="12" height="9" rx="2"/><rect x="150" y="102" width="12" height="9" rx="2"/><rect x="166" y="102" width="12" height="9" rx="2"/><rect x="182" y="102" width="12" height="9" rx="2"/></g><rect x="196" y="86" width="8" height="12" fill="#f6c21c"/></svg>`,
 school:`<svg ${SV}><rect width="320" height="180" fill="#fff3d6"/><path d="M40 66 150 22l110 44z" fill="#c8553b"/><rect x="50" y="66" width="200" height="94" fill="#e8eef9"/><circle cx="150" cy="50" r="12" fill="#fff" stroke="#8a3b2a" stroke-width="2"/><path d="M150 50v-7M150 50h5" stroke="#1d2433" stroke-width="2" stroke-linecap="round"/><g fill="#9fc0ea"><rect x="64" y="80" width="34" height="26" rx="3"/><rect x="202" y="80" width="34" height="26" rx="3"/><rect x="64" y="118" width="34" height="26" rx="3"/></g><rect x="130" y="110" width="40" height="50" rx="3" fill="#1f45a8"/><rect y="160" width="320" height="20" fill="#d9c08a"/><rect x="246" y="64" width="50" height="92" rx="10" fill="#1d2433"/><rect x="251" y="72" width="40" height="72" rx="4" fill="#4fbf7a"/><circle cx="271" cy="100" r="11" fill="#fff"/><path d="M266 96c1 6 5 9 9 9l1-3-3-2-2 2c-2-1-3-2-4-4l2-2-2-3z" fill="#4fbf7a"/><rect x="259" y="124" width="24" height="5" rx="2" fill="#fff" opacity=".8"/></svg>`,
 condo:`<svg ${SV}><rect width="320" height="180" fill="#eef0f4"/><rect x="34" y="26" width="156" height="110" rx="6" fill="#c89b62"/><rect x="40" y="32" width="144" height="98" rx="3" fill="#d9b37f"/><rect x="50" y="42" width="54" height="40" fill="#fff"/><rect x="114" y="40" width="58" height="34" fill="#fff4b8"/><rect x="58" y="90" width="44" height="32" fill="#d4ecff"/><rect x="112" y="84" width="60" height="38" fill="#fff"/><g fill="#c8352b"><circle cx="77" cy="44" r="3"/><circle cx="143" cy="42" r="3"/><circle cx="80" cy="92" r="3"/><circle cx="142" cy="86" r="3"/></g><path d="M56 56h40M56 64h32M56 72h36M120 52h44M120 60h30M120 96h44M120 104h36M120 112h40" stroke="#8a8f9c" stroke-width="2.5" stroke-linecap="round"/><g fill="#a3aec0" stroke="#7d889b" stroke-width="2"><rect x="210" y="40" width="36" height="26" rx="2"/><rect x="252" y="40" width="36" height="26" rx="2"/><rect x="210" y="72" width="36" height="26" rx="2"/><rect x="252" y="72" width="36" height="26" rx="2"/><rect x="210" y="104" width="36" height="26" rx="2"/><rect x="252" y="104" width="36" height="26" rx="2"/></g><path d="M218 48h20M260 48h20M218 80h20M260 80h20M218 112h20M260 112h20" stroke="#4a5363" stroke-width="3" stroke-linecap="round"/><rect y="150" width="320" height="30" fill="#c9cdd6"/></svg>`,
+supermercado:`<svg ${SV}><rect width="320" height="180" fill="#eef6f0"/><rect x="20" y="20" width="280" height="22" rx="4" fill="#2f8a5c"/><text x="160" y="36" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">CAIXA 3</text><rect x="20" y="112" width="200" height="16" rx="3" fill="#3a3f4b"/><rect x="20" y="128" width="200" height="34" fill="#5b6270"/><rect x="226" y="74" width="74" height="88" rx="6" fill="#d9dde4"/><rect x="236" y="62" width="54" height="34" rx="4" fill="#2a2f3a"/><text x="263" y="84" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="11" font-weight="700" fill="#7df0a8">12,40€</text><rect x="246" y="104" width="34" height="22" rx="3" fill="#f6c21c"/><g><rect x="40" y="88" width="30" height="24" rx="3" fill="#f28c1e"/><rect x="78" y="78" width="20" height="34" rx="3" fill="#cfe4ff"/><rect x="80" y="72" width="16" height="8" rx="2" fill="#1f45a8"/><circle cx="118" cy="102" r="10" fill="#d8352b"/><circle cx="134" cy="104" r="8" fill="#7cbf3a"/><rect x="152" y="86" width="40" height="26" rx="3" fill="#fff4b8"/><path d="M156 94h32M156 102h24" stroke="#c9a640" stroke-width="2"/></g><path d="M236 132h48l-6 28h-36z" fill="#fff" stroke="#c9cdd6" stroke-width="2"/><path d="M248 132c0-10 24-10 24 0" fill="none" stroke="#c9cdd6" stroke-width="3"/></svg>`,
+farmacia:`<svg ${SV}><rect width="320" height="180" fill="#eaf6ef"/><path d="M146 18h28v22h22v28h-22v22h-28V68h-22V40h22z" fill="#2fae5c"/><g fill="#fff"><rect x="40" y="26" width="70" height="104" rx="4"/><rect x="210" y="26" width="70" height="104" rx="4"/></g><g fill="#cfe9da"><rect x="46" y="58" width="58" height="4"/><rect x="46" y="92" width="58" height="4"/><rect x="216" y="58" width="58" height="4"/><rect x="216" y="92" width="58" height="4"/></g><g><rect x="50" y="38" width="12" height="20" rx="2" fill="#f28c1e"/><rect x="66" y="42" width="16" height="16" rx="2" fill="#5f86d9"/><rect x="86" y="36" width="12" height="22" rx="2" fill="#d8352b"/><rect x="52" y="72" width="20" height="20" rx="2" fill="#f6c21c"/><rect x="76" y="76" width="22" height="16" rx="2" fill="#8a3b6b"/><rect x="220" y="40" width="22" height="18" rx="2" fill="#5f86d9"/><rect x="246" y="36" width="12" height="22" rx="2" fill="#2fae5c"/><rect x="262" y="42" width="12" height="16" rx="2" fill="#f28c1e"/><rect x="220" y="74" width="16" height="18" rx="2" fill="#d8352b"/><rect x="240" y="70" width="26" height="22" rx="2" fill="#fff4b8"/></g><rect x="20" y="122" width="280" height="14" rx="3" fill="#2f8a5c"/><rect x="20" y="136" width="280" height="26" fill="#bfe3cd"/><rect x="128" y="104" width="34" height="18" rx="3" fill="#fff"/><path d="M134 110h22M134 116h14" stroke="#2f8a5c" stroke-width="2"/></svg>`,
+aima:`<svg ${SV}><rect width="320" height="180" fill="#edf0f6"/><rect x="200" y="20" width="100" height="40" rx="8" fill="#1d2433"/><text x="250" y="47" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="20" font-weight="800" fill="#7fb0ff">B 112</text><rect x="20" y="120" width="280" height="12" rx="3" fill="#4a5878"/><rect x="20" y="132" width="280" height="30" fill="#6b7a99"/><rect x="40" y="62" width="62" height="58" rx="3" fill="#f3d27a"/><path d="M40 70h62" stroke="#d9b456" stroke-width="3"/><rect x="48" y="78" width="46" height="34" rx="2" fill="#fff"/><path d="M54 86h34M54 94h26M54 102h30" stroke="#9aa6b8" stroke-width="2"/><rect x="116" y="74" width="46" height="46" rx="3" fill="#fff" transform="rotate(-6 139 97)"/><path d="M124 86h30M124 94h22M124 102h28" stroke="#9aa6b8" stroke-width="2" transform="rotate(-6 139 97)"/><circle cx="150" cy="108" r="9" fill="none" stroke="#c8352b" stroke-width="3" transform="rotate(-6 139 97)"/><rect x="176" y="84" width="32" height="36" rx="4" fill="#1f45a8"/><circle cx="192" cy="98" r="7" fill="none" stroke="#f6c21c" stroke-width="2"/><rect x="220" y="92" width="60" height="28" rx="4" fill="#2a2f3a"/><rect x="226" y="98" width="48" height="16" rx="2" fill="#8fd0ff" opacity=".7"/></svg>`,
 custom:`<svg ${SV}><rect width="320" height="180" fill="#e3ebfc"/><rect x="40" y="34" width="150" height="70" rx="22" fill="#1f45a8"/><path d="M70 100l-6 26 28-24z" fill="#1f45a8"/><circle cx="88" cy="69" r="7" fill="#fff"/><circle cx="115" cy="69" r="7" fill="#fff"/><circle cx="142" cy="69" r="7" fill="#fff"/><rect x="150" y="86" width="130" height="58" rx="20" fill="#f6c21c"/><path d="M252 140l8 20-26-18z" fill="#f6c21c"/><path d="M176 108h78M176 122h52" stroke="#231b02" stroke-width="6" stroke-linecap="round"/></svg>`
 };
 const ICON={
@@ -1078,7 +1279,7 @@ function show(v){
   cur=v;for(const id of ['splash','who','onb','main','lesson','sum','drill','listen'])$('#v-'+id).hidden=id!==v;
   if(TTS&&speaking)TTS.stop().catch(()=>{});
   if(dictActive&&DICT)DICT.stop().catch(()=>{});
-  closeModes();
+  closeModes();if($('#phrSheet'))$('#phrSheet').hidden=true;
 }
 function route(){if(!S.profile?.onboarded){openOnb(false);return}openMain('home')}
 
@@ -1410,6 +1611,25 @@ $('#speedSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]')
 $('#toHome').addEventListener('click',()=>{ctl?.abort();openMain('home')});
 $('#stopVoice').addEventListener('click',()=>{TTS?.stop().catch(()=>{})});
 $('#finishBtn').addEventListener('click',finishLesson);
+/* phrasebook sheet */
+function openPhr(){
+  const L=S.lesson.lesson;if(!L)return;
+  const sit=sitById(L.sit);
+  $('#phrTitle').textContent=sit?'Фразы: '+sit.title:'Полезные фразы';
+  const list=phrasesFor(L.sit);
+  $('#phrList').innerHTML=list.map(([pt,ru],i)=>{const say=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();return `<div class="prow"><div class="p" lang="pt-PT">${esc(pt)}</div><div class="r">${esc(ru)}</div><div class="tools"><button type="button" class="chipbtn vo" data-psay="${esc(say)}">${ICON.play}Послушать</button><button type="button" class="chipbtn" data-padd="${i}" ${inVocab(say)?'disabled':''}>${inVocab(say)?ICON.check+'В словаре':ICON.plus+'В словарь'}</button></div></div>`}).join('');
+  $('#avoidList').innerHTML=PT_AVOID.map(([a,b])=>`<div class="arow"><s class="w" lang="pt-PT">${esc(a)}</s><span>→</span><mark class="r" lang="pt-PT">${esc(b)}</mark></div>`).join('');
+  $('#phrSheet').hidden=false;$('#phrClose').focus();
+}
+function closePhr(){$('#phrSheet').hidden=true}
+$('#phrBtn').addEventListener('click',openPhr);
+$('#phrClose').addEventListener('click',closePhr);
+$('#phrSheet').addEventListener('click',e=>{
+  if(e.target.id==='phrSheet'){closePhr();return}
+  const s=e.target.closest('[data-psay]');if(s){speakId=null;say(s.dataset.psay,curVoice());return}
+  const a=e.target.closest('[data-padd]');if(a){const L=S.lesson.lesson;const [pt,ru]=phrasesFor(L?.sit)[+a.dataset.padd]||[];if(pt){const t=pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim();addVocab(t,ru);a.innerHTML=ICON.check+'В словаре';a.disabled=true}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#phrSheet').hidden){e.preventDefault();closePhr()}});
 /* modes popover */
 function closeModes(){const p=$('#modesPop');if(p&&!p.hidden){p.hidden=true;$('#modesBtn').setAttribute('aria-expanded','false')}}
 $('#modesBtn').addEventListener('click',e=>{e.stopPropagation();const p=$('#modesPop');p.hidden=!p.hidden;$('#modesBtn').setAttribute('aria-expanded',String(!p.hidden));$('#mListen').checked=!!S.profile?.listenFirst;$('#mQuiet').checked=!!S.profile?.quiet});
@@ -1590,16 +1810,18 @@ function errText(e){
 }
 function transcript(L,limit){return L.msgs.slice(-limit).map(m=>m.role==='t'?`${L.name||'Character'}: ${m.pt}`:`Learner: ${m.text}`).join('\n')}
 const PTPT='Use only European Portuguese as spoken in Portugal (PT-PT), never Brazilian forms: "estar a + infinitivo" (not gerund), "tu" between friends, polite service talk with "o senhor / a senhora" or the verb alone, PT vocabulary (pequeno-almoço, comboio, autocarro, telemóvel, casa de banho, sumo, fixe, bica, galão, frigorífico, ecrã). Sound like real people in Portugal, especially when ordering or asking for something: customers say "Queria…", "Era…, se faz favor", "Pode ser…?", "Podia…?" rather than a blunt "Quero…"; "se faz favor" is as common as "por favor"; staff say "Faça favor", "Diga", "Mais alguma coisa?".';
+const PTPT_FULL=PTPT+' '+PT_STYLE;
 function tutorPrompt(L){
   const s=sitById(L.sit);const l=lv();
   const errs=topErrors(3).map(e=>`- ${e.rule}${e.wrong?` (e.g. "${e.wrong}" instead of "${e.right}")`:` (e.g. "${e.right}")`}`).join('\n');
   const first=!L.msgs.length;
-  const who=s?`Character: ${s.en}`:`The learner described the situation (in Russian): "${L.custom}". Invent a fitting Portuguese character for it (Portuguese first name, a role that fits the scene) and play them.${L.name?` You are ${L.name} (${L.role}).`:''}`;
+  const who=s?`Character: ${s.en}
+${scenePhrases(s.id)}`:`The learner described the situation (in Russian): "${L.custom}". Invent a fitting Portuguese character for it (Portuguese first name, a role that fits the scene) and play them.${L.name?` You are ${L.name} (${L.role}).`:''}`;
   const hist=transcript(L,24);
   return `You play a character in a spoken role-play that helps a Russian speaker practise European Portuguese (Portugal).
 ${who}
 Rules:
-- ${PTPT}${S.profile?.name?`\n- The learner's name is ${S.profile.name}. You may use it naturally now and then.`:''}
+- ${PTPT_FULL}${S.profile?.name?`\n- The learner's name is ${S.profile.name}. You may use it naturally now and then.`:''}
 - Learner level ${l.id} (${l.en}). Match it.
 - One or two short sentences per turn. Stay in character, keep the scene moving, and ALWAYS end with a question the learner can answer.
 - Never correct or mention the learner's mistakes, never switch to Russian or English, never say you are an AI or a teacher. If the learner writes in Russian or mixes languages, understand it and reply naturally in simple Portuguese.
@@ -1637,6 +1859,7 @@ function anPrompt(L,m){
 The other person had just said: "${prev}"
 The learner said: "${m.text}"
 The text comes from speech recognition or quick typing: ignore punctuation, capital letters and missing accent marks, and never correct those. Speech recognition also writes numbers and units as digits and abbreviations ("1 kg" for "um quilo", "2 €" for "dois euros", "10h" for "dez horas"): treat them as the spoken words, never count that as a mistake and never mention it.
+Things people in Portugal don't say (correct them with rule «Так не говорят в Португалии» and explain in Russian what locals say): ${PT_AVOID.map(([a,b])=>a+' → '+b).join('; ')}. Exception: a blunt "Quero…" is only a style note, see below.
 When the learner asks for something with a blunt "Quero…" in a service situation, it is not a mistake, but put the polite PT-PT form ("Queria…", "Era…, se faz favor") in "natural".
 Correct only real mistakes: grammar (verb forms, tenses, agreement, gender, articles, prepositions and contractions), a wrong or non-existent word, word order, and Brazilian-only forms that sound wrong in Portugal (gerund instead of "a + infinitivo", BR words like trem, ônibus, café da manhã, celular, banheiro). At most 3 fixes, most important first. If it is understandable and correct, return no fixes.
 For each fix: "wrong" = the exact words copied from the learner's text ("" if a word is missing), "right" = the replacement exactly as it appears in "corrected", "why" = ONE short simple sentence in Russian with the rule name in brackets, e.g. «Ontem — это прошлое, поэтому vou меняется на fui (Pretérito Perfeito)», "rule" = a short reusable Russian name of the rule, 2-5 words, e.g. «Прошедшее время глаголов», «Род существительных», «Предлог em + артикль», «Бразильская форма».
@@ -1782,7 +2005,7 @@ async function startErrDrill(er){
   const l=lv();
   try{
     const r=await sample.json(`Create 5 short practice sentences for a Russian speaker learning European Portuguese (PT-PT), level ${l.id} (${l.en}), to practise this weak point: «${er.rule}»${er.wrong||er.right?` (typical mistake: "${er.wrong}" instead of "${er.right}")`:''}${er.why?`. Rule: ${er.why}`:''}.
-Each item: a Russian sentence to translate, and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. ${PTPT}
+Each item: a Russian sentence to translate, and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. ${PTPT_FULL}
 Reply with only JSON: {"items":[{"ru":"","pt":""}]}`,{modelTier:'default',cache:false});
     const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.ru&&x.pt).slice(0,5).map(x=>({ru:String(x.ru),pt:String(x.pt)}));
     if(!items.length)throw{code:'invalid_json'};
@@ -1931,7 +2154,8 @@ async function genDialog(sit){
   try{
     const r=await sample.json(`Write a short, natural dialogue in European Portuguese (PT-PT) for listening practice for a Russian speaker, level ${l.id} (${l.en}).
 Situation: ${sit.en}
-Two speakers with Portuguese first names, 8 to 10 lines in total, each line one or two short sentences. ${PTPT}
+Two speakers with Portuguese first names, 8 to 10 lines in total, each line one or two short sentences. ${PTPT_FULL}
+${scenePhrases(sit.id)}
 Then 3 comprehension questions in Russian, each with 3 answer options in Russian and exactly one correct.
 Reply with only JSON: {"title":"short Russian title","speakers":[{"name":"","g":"f"},{"name":"","g":"m"}],"lines":[{"s":0,"pt":"","ru":"Russian translation"}],"questions":[{"q":"","options":["","",""],"answer":0}]}`,{modelTier:'default',cache:false});
     const sp=(Array.isArray(r?.speakers)?r.speakers:[]).slice(0,2).map(x=>({name:String(x?.name||''),g:x?.g==='m'?'m':'f'}));
