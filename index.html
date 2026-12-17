@@ -763,7 +763,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 
 <!-- Lesson page -->
 <style>
-#v-ldetail,#v-cards{overflow-y:auto}
+#v-ldetail,#v-cards,#v-tasks{overflow-y:auto}
 .lhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center;margin-bottom:18px}
 .lhero .pic{border-radius:20px;overflow:hidden;aspect-ratio:16/9;box-shadow:var(--sh)}.lhero .pic svg{width:100%;height:100%;display:block}
 .lhero h1{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
@@ -1252,7 +1252,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.7';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.8';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
