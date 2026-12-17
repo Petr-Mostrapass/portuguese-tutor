@@ -1255,7 +1255,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.9';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.10';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2709,7 +2709,7 @@ const PART_RU={bank:'Вставьте слово',form:'Поставьте в н
 function lessonTasks(lid){return S.tasks.items.filter(t=>t.lesson===lid).sort((a,b)=>b.created-a.created)}
 function taskById(id){return S.tasks.items.find(t=>t.id===id)}
 function taskItems(t){const out=[];t.parts.forEach((p,pi)=>p.items.forEach((it,ii)=>out.push({p,pi,it,ii,key:pi+'.'+ii})));return out}
-function taskStats(t){const all=taskItems(t);const r=t.results||{};const done=all.filter(x=>r[x.key]);return {n:all.length,ok:done.filter(x=>r[x.key].v==='correct').length,close:done.filter(x=>r[x.key].v==='close').length,checked:done.length}}
+function taskStats(t){const all=taskItems(t);const r=t.results||{};const done=all.filter(x=>r[x.key]&&r[x.key].v!=='err');return {n:all.length,ok:done.filter(x=>r[x.key].v==='correct').length,close:done.filter(x=>r[x.key].v==='close').length,checked:done.length}}
 function normAns(s){return String(s||'').toLowerCase().replace(/[.,!?;:«»"“”¿¡()]/g,' ').replace(/\s+/g,' ').trim()}
 function stripAcc(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 
@@ -2785,7 +2785,7 @@ async function genTask(lid){
 function blankHtml(q,inner){const i=q.indexOf('___');if(i<0)return `${esc(q)} ${inner}`;return `${esc(q.slice(0,i).replace(/_+$/,''))}${inner}${esc(q.slice(i).replace(/^_+/,''))}`}
 function itemHtml(t,x,ro){
   const {p,it,key}=x;const ans=t.answers[key]??'';const res=t.results?.[key];
-  const cls=res?(res.v==='correct'?' ok':res.v==='close'?' close':' bad'):'';
+  const cls=res&&res.v!=='err'?(res.v==='correct'?' ok':res.v==='close'?' close':' bad'):'';
   const lock=ro||(res&&res.v==='correct');
   let body='';
   if(p.type==='bank'||p.type==='form'){
@@ -2800,11 +2800,18 @@ function itemHtml(t,x,ro){
   }
   let fb='';
   if(res){
+    if(res.v==='err')return `<li class="titem" data-li="${key}">${body}<div class="tfb"><b class="b">Не проверено:</b> <span class="muted">${esc(res.note)}</span></div></li>`;
     const mark=res.v==='correct'?`<b class="g">${ICON.check} Верно</b>`:res.v==='close'?'<b class="c">Почти</b>':'<b class="b">Ошибка</b>';
     const showFix=res.fixed&&res.v!=='correct'||(p.type==='write'&&res.fixed&&normAns(res.fixed)!==normAns(ans));
     fb=`<div class="tfb">${mark}${showFix?` <span lang="pt-PT">${p.type==='choose'?'Правильно: ':'→ '}<mark class="r">${esc(res.fixed)}</mark></span>`:''}${res.note?` <span class="muted">${esc(res.note)}</span>`:''}${it.ru&&p.type!=='translate'?` <span class="muted tru">${esc(it.ru)}</span>`:''}</div>`;
   }
-  return `<li class="titem">${body}${fb}</li>`;
+  if(tk?.pending?.has(key))fb=`<div class="tfb muted"><span class="dots"><i></i><i></i><i></i></span> Проверяю…</div>`;
+  return `<li class="titem" data-li="${key}">${body}${fb}</li>`;
+}
+function headHtml(t){
+  const st=taskStats(t);
+  return `<div class="tkhead"><div><span class="ltag">Задание ${t.num||''}</span><h1 style="margin:6px 0 0;font-size:26px">${esc(t.title)}</h1></div>
+  ${st.checked?`<div class="tkscore"><b>${st.ok}</b><span>из ${st.n} верно${st.close?` · почти: ${st.close}`:''}${!t.checkedAt&&st.checked<st.n?`<br>проверено ${st.checked}`:''}</span></div>`:''}</div>`;
 }
 function renderTasks(){
   const box=$('#tkBox');if(!tk||!box)return;
@@ -2825,8 +2832,7 @@ function renderTasks(){
   $('#tkProg').style.width=Math.round(answered/all.length*100)+'%';
   const L='ABCDEFGH';
   box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}<button type="button" class="btn sm" id="tkRetryChk" style="margin-left:12px">Повторить</button></div>`:''}
-  <div class="tkhead"><div><span class="ltag">Задание ${t.num||''}</span><h1 style="margin:6px 0 0;font-size:26px">${esc(t.title)}</h1></div>
-  ${t.checkedAt?`<div class="tkscore"><b>${st.ok}</b><span>из ${st.n} верно${st.close?` · почти: ${st.close}`:''}</span></div>`:''}</div>
+  ${headHtml(t)}
   <details class="sumcard thint" ${t.checkedAt?'':'open'}><summary><b>Подсказка</b> <span class="muted">слова и правила для задания</span></summary>
     <div class="tvoc">${t.hint.map(h=>`<div><span lang="pt-PT">${esc(h.pt)}</span><span class="muted">${esc(h.ru)}</span></div>`).join('')}</div>
     ${t.notes.length?`<ul class="tnotes">${t.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
@@ -2843,6 +2849,7 @@ function renderTasks(){
         <button type="button" class="btn line" id="tkList">Все задания</button>
         ${t.checkedAt?'<button type="button" class="btn line" id="tkNew">Новое задание</button>':''}`}
   </div>
+  <p class="muted" style="text-align:center;font-size:14px;margin:6px 0 0">Enter — проверить ответ сразу; в тексте части E — Ctrl+Enter.</p>
   <p class="muted" id="tkExpSt" style="text-align:center;font-size:14px;min-height:1em">${tk.expMsg?esc(tk.expMsg):''}</p>
   ${t.checkedAt&&st.ok<st.n?'<p class="muted" style="text-align:center;font-size:14px">Исправьте ответы с ошибками прямо в полях и нажмите «Проверить снова».</p>':''}`;
 }
@@ -2885,6 +2892,13 @@ $('#tkBox').addEventListener('input',e=>{
   t.answers[k]=e.target.value;if(t.results?.[k]&&t.results[k].v!=='correct'){delete t.results[k];e.target.classList.remove('bad','close')}
   tkSaveSoon();const b=$('#tkCheck');if(b)b.disabled=false;
 });
+$('#tkBox').addEventListener('keydown',e=>{
+  const k=e.target.dataset?.tk;if(!k||e.key!=='Enter'||e.isComposing)return;
+  const ta=e.target.tagName==='TEXTAREA';
+  if(ta&&!(e.ctrlKey||e.metaKey))return;
+  e.preventDefault();clearTimeout(tkSaveT);
+  if(e.target.value.trim()){checkOne(k);if(!ta)focusNext(k)}
+});
 $('#tkBox').addEventListener('focusin',e=>{if(e.target.dataset?.tk)tkFocus=e.target});
 $('#tkBox').addEventListener('mousedown',e=>{if(e.target.closest('[data-acc]'))e.preventDefault()});
 $('#tkBox').addEventListener('click',e=>{
@@ -2892,7 +2906,7 @@ $('#tkBox').addEventListener('click',e=>{
   const ac=e.target.closest('[data-acc]');
   if(ac){const el=tkFocus;if(el&&document.body.contains(el)&&!el.readOnly){const s=el.selectionStart??el.value.length,en=el.selectionEnd??s;el.value=el.value.slice(0,s)+ac.dataset.acc+el.value.slice(en);el.focus();el.setSelectionRange(s+1,s+1);el.dispatchEvent(new Event('input',{bubbles:true}))}return}
   const ch=e.target.closest('[data-tch]');
-  if(ch){const t=taskById(tk.id);if(!t)return;const k=ch.dataset.tch;t.answers[k]=ch.dataset.oi;if(t.results?.[k]&&t.results[k].v!=='correct')delete t.results[k];save('tasks');renderTasks();return}
+  if(ch){const t=taskById(tk.id);if(!t)return;const k=ch.dataset.tch;t.answers[k]=ch.dataset.oi;if(t.results?.[k]&&t.results[k].v!=='correct')delete t.results[k];save('tasks');refreshItem(t,k);checkOne(k);return}
   const op=e.target.closest('[data-topen]');if(op){tk.id=op.dataset.topen;tk.phase='work';tk.err='';renderTasks();$('#v-tasks').scrollTop=0;return}
   if(e.target.closest('#tkNew')||e.target.closest('#tkRetryGen')){genTask(tk.lid);return}
   if(e.target.closest('#tkRetryChk')){checkTask();return}
@@ -2903,34 +2917,18 @@ $('#tkBox').addEventListener('click',e=>{
 });
 $('#tkBack').addEventListener('click',()=>{clearTimeout(tkSaveT);if(tk){save('tasks');openLessonPage(tk.lid)}else openMain('lessons')});
 
-async function checkTask(){
-  const t=taskById(tk?.id);if(!t)return;
-  clearTimeout(tkSaveT);
-  const res=t.results||{};const toAsk=[];
-  for(const x of taskItems(t)){
-    const {p,it,key}=x;const raw=String(t.answers[key]??'').trim();
-    if(res[key]?.v==='correct')continue;
-    if(!raw){delete res[key];continue}
-    if(p.type==='choose'){
-      const ci=Number(it.a[0]);const ok=Number(raw)===ci;
-      res[key]={v:ok?'correct':'wrong',fixed:it.options[ci]||'',note:''};
-      if(!ok)toAsk.push({key,type:'choose',q:it.q,expected:it.options[ci]||'',answer:it.options[+raw]||raw,local:true});
-      continue;
-    }
-    if(p.type!=='write'){
-      const acc=it.a.map(a=>normAns(a));const n=normAns(raw);
-      if(acc.includes(n)){res[key]={v:'correct',fixed:'',note:''};continue}
-      if(acc.some(a=>stripAcc(a)===stripAcc(n))){res[key]={v:'close',fixed:it.a[acc.findIndex(a=>stripAcc(a)===stripAcc(n))],note:'Проверьте знаки над буквами.'};continue}
-    }
-    toAsk.push({key,type:p.type,q:p.type==='translate'?it.ru:it.q,base:it.base,expected:p.type==='write'?'':it.a.join(' / '),answer:raw});
-  }
-  t.results=res;
-  if(!toAsk.length){finishCheck(t,[]);return}
-  tk.phase='checking';tk.err='';renderTasks();
-  const sample=await getSample();
-  if(!sample){tk.phase='work';tk.err=errText({code:'no_sample'});renderTasks();return}
-  try{
-    const r=await sample.json(`You check a written worksheet of a Russian-speaking learner of European Portuguese (PT-PT), level ${lv().id}. Worksheet: "${t.title}".
+// Local verdict for one item; returns null when Claude has to judge it.
+function localCheck(p,it,raw){
+  if(p.type==='choose'){const ci=Number(it.a[0]);return Number(raw)===ci?{v:'correct',fixed:'',note:''}:{v:'wrong',fixed:it.options[ci]||'',note:'',ask:true}}
+  if(p.type==='write')return null;
+  const acc=it.a.map(x=>normAns(x));const n=normAns(raw);
+  if(acc.includes(n))return {v:'correct',fixed:'',note:''};
+  const i=acc.findIndex(x=>stripAcc(x)===stripAcc(n));
+  if(i>=0)return {v:'close',fixed:it.a[i],note:'Проверьте знаки над буквами.'};
+  return null;
+}
+async function askCheck(sample,t,toAsk){
+  return await sample.json(`You check a written worksheet of a Russian-speaking learner of European Portuguese (PT-PT), level ${lv().id}. Worksheet: "${t.title}".
 For each item decide: "correct" (fully correct natural PT-PT; another correct wording than the expected one also counts), "close" (only a small slip: one missing or wrong accent mark, a typo, a missing article) or "wrong".
 Ignore capital letters and final punctuation. Brazilian-only words or grammar (gerund instead of "estar a", "você" in informal talk, trem, ônibus…) are a mistake.
 For "write" items: the learner wrote a short free text; judge it as a whole ("correct" if there are no real mistakes), put the fully corrected text in "fixed" (keep their ideas and wording where correct) and list the corrections briefly in "note".
@@ -2941,26 +2939,91 @@ Also "rules": up to 4 recurring mistake types {"rule":"short Russian name of the
 Items:
 ${toAsk.map(x=>JSON.stringify({id:x.key,type:x.type,task:x.q,base_word:x.base||undefined,expected:x.expected||undefined,answer:x.answer})).join('\n')}
 Reply with only JSON: {"results":[{"id":"","verdict":"correct|close|wrong","fixed":"","note":""}],"rules":[{"rule":"","wrong":"","right":"","why":""}]}`,{modelTier:'default',cache:false});
-    const got=new Map((Array.isArray(r?.results)?r.results:[]).map(x=>[String(x?.id),x]));
-    for(const x of toAsk){
-      const g=got.get(x.key);if(!g){if(!x.local)delete res[x.key];continue}
-      const note=mixedScript(g.note)?'':String(g.note||'').trim();
-      if(x.local){res[x.key].note=note;continue}
-      const v=['correct','close','wrong'].includes(g.verdict)?g.verdict:'wrong';
-      res[x.key]={v,fixed:String(g.fixed||'').trim(),note:v==='correct'&&x.type!=='write'?'':note};
-    }
-    finishCheck(t,Array.isArray(r?.rules)?r.rules:[]);
-  }catch(e){tk.phase='work';tk.err=errText(e);save('tasks');renderTasks()}
 }
-function finishCheck(t,rules){
-  t.checkedAt=Date.now();tk.phase='work';tk.err='';
+function recordTaskRules(rules){
   let ch=false;
-  for(const f of rules.slice(0,4)){
+  for(const f of (rules||[]).slice(0,4)){
     const key=String(f?.rule||'').trim().slice(0,80);if(!key||mixedScript(key))continue;
     const e=S.errors.items[key]||{rule:key,count:0};
     e.count++;e.wrong=String(f.wrong||'');e.right=String(f.right||'');e.why=String(f.why||'');e.last=Date.now();S.errors.items[key]=e;ch=true;
   }
   if(ch)save('errors');
+}
+function applyAsk(res,toAsk,r){
+  const got=new Map((Array.isArray(r?.results)?r.results:[]).map(x=>[String(x?.id),x]));
+  for(const x of toAsk){
+    const g=got.get(x.key);if(!g){if(!x.local)delete res[x.key];continue}
+    const note=mixedScript(g.note)?'':String(g.note||'').trim();
+    if(x.local){res[x.key].note=note;continue}
+    const v=['correct','close','wrong'].includes(g.verdict)?g.verdict:'wrong';
+    res[x.key]={v,fixed:String(g.fixed||'').trim(),note:v==='correct'&&x.type!=='write'?'':note};
+  }
+}
+function askItem(x,raw){return {key:x.key,type:x.p.type,q:x.p.type==='translate'?x.it.ru:x.it.q,base:x.it.base,expected:x.p.type==='write'?'':x.p.type==='choose'?(x.it.options[Number(x.it.a[0])]||''):x.it.a.join(' / '),answer:x.p.type==='choose'?(x.it.options[+raw]||raw):raw}}
+function allChecked(t){return taskItems(t).every(x=>t.results?.[x.key])}
+// Whole worksheet ("Проверить").
+async function checkTask(){
+  const t=taskById(tk?.id);if(!t)return;
+  clearTimeout(tkSaveT);
+  const res=t.results||{};const toAsk=[];
+  for(const x of taskItems(t)){
+    const raw=String(t.answers[x.key]??'').trim();
+    if(res[x.key]?.v==='correct'||tk.pending?.has(x.key))continue;
+    if(!raw){delete res[x.key];continue}
+    const l=localCheck(x.p,x.it,raw);
+    if(l){res[x.key]={v:l.v,fixed:l.fixed,note:l.note};if(l.ask)toAsk.push({...askItem(x,raw),local:true});continue}
+    toAsk.push(askItem(x,raw));
+  }
+  t.results=res;
+  if(!toAsk.length){finishCheck(t,[]);return}
+  tk.phase='checking';tk.err='';renderTasks();
+  const sample=await getSample();
+  if(!sample){tk.phase='work';tk.err=errText({code:'no_sample'});renderTasks();return}
+  try{const r=await askCheck(sample,t,toAsk);applyAsk(res,toAsk,r);finishCheck(t,Array.isArray(r?.rules)?r.rules:[])}
+  catch(e){tk.phase='work';tk.err=errText(e);save('tasks');renderTasks()}
+}
+// One item, right after Enter (or a click on an option). Updates only that item so typing elsewhere is not disturbed.
+async function checkOne(key){
+  const t=taskById(tk?.id);if(!t||tk.phase==='checking')return;
+  const x=taskItems(t).find(y=>y.key===key);if(!x)return;
+  const raw=String(t.answers[key]??'').trim();if(!raw)return;
+  t.results=t.results||{};
+  if(t.results[key]?.v==='correct')return;
+  const l=localCheck(x.p,x.it,raw);
+  const done=()=>{save('tasks');if(allChecked(t)&&!t.checkedAt){finishCheck(t,[]);return}refreshItem(t,key);refreshHead(t)};
+  if(l){t.results[key]={v:l.v,fixed:l.fixed,note:l.note};done();if(!l.ask)return}
+  tk.pending=tk.pending||new Set();tk.pending.add(key);refreshItem(t,key);
+  const sample=await getSample();
+  try{
+    if(!sample)throw{code:'no_sample'};
+    const r=await askCheck(sample,t,[l?{...askItem(x,raw),local:true}:askItem(x,raw)]);
+    if(String(t.answers[key]??'').trim()!==raw){tk.pending.delete(key);refreshItem(t,key);return}
+    if(Array.isArray(r?.results)&&r.results.length===1&&r.results[0])r.results[0].id=key;
+    applyAsk(t.results,[l?{...askItem(x,raw),local:true}:askItem(x,raw)],r);
+    if(!t.results[key])t.results[key]={v:'err',fixed:'',note:'Claude не дал ответа по этому пункту. Нажмите Enter ещё раз.'};
+    recordTaskRules(r?.rules);
+  }catch(e){t.results[key]=t.results[key]||{v:'err',fixed:'',note:errText(e)}}
+  tk.pending.delete(key);
+  if(taskById(tk?.id)!==t)return;
+  done();
+}
+function refreshItem(t,key){
+  const li=$('#tkBox')?.querySelector(`[data-li="${key}"]`);if(!li)return;
+  const x=taskItems(t).find(y=>y.key===key);if(!x)return;
+  const had=document.activeElement&&li.contains(document.activeElement);
+  li.outerHTML=itemHtml(t,x,false);
+  if(had){const el=$('#tkBox').querySelector(`[data-li="${key}"] [data-tk]`);if(el&&!el.readOnly)el.focus()}
+}
+function refreshHead(t){const h=$('#tkBox .tkhead');if(h)h.outerHTML=headHtml(t)}
+function focusNext(key){
+  const els=[...$('#tkBox').querySelectorAll('[data-tk]')].filter(e=>!e.readOnly);
+  const all=[...$('#tkBox').querySelectorAll('[data-tk]')];const i=all.findIndex(e=>e.dataset.tk===key);
+  const nx=all.slice(i+1).find(e=>!e.readOnly&&!e.value.trim())||els.find(e=>!e.value.trim()&&e.dataset.tk!==key);
+  if(nx){nx.focus();nx.scrollIntoView({block:'center',behavior:'smooth'})}
+}
+function finishCheck(t,rules){
+  t.checkedAt=Date.now();tk.phase='work';tk.err='';
+  recordTaskRules(rules);
   save('tasks');renderTasks();
   const sc=$('#v-tasks .tkscore');if(sc)sc.scrollIntoView({block:'center',behavior:'smooth'});
 }
