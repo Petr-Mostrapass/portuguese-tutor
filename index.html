@@ -766,7 +766,29 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 .lhero .pic{border-radius:20px;overflow:hidden;aspect-ratio:16/9;box-shadow:var(--sh)}.lhero .pic svg{width:100%;height:100%;display:block}
 .lhero h1{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
 .lhero .who2{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:15px;margin-top:8px}.lhero .who2 .av{width:40px;height:40px}
-.lacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 22px}
+.lacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 22px}
+@media(max-width:1100px){.lacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tkwrap{max-width:820px}
+.tkhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.tkscore{background:var(--surf);border-radius:16px;box-shadow:var(--sh);padding:10px 18px;text-align:center}.tkscore b{display:block;font-size:30px;color:var(--good)}.tkscore span{font-size:14px;color:var(--mut)}
+.thint summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}.thint summary::-webkit-details-marker{display:none}.thint summary::before{content:'▸';color:var(--pri)}.thint[open] summary::before{content:'▾'}
+.tvoc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;margin-top:12px;font-size:15px}.tvoc div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}.tvoc div span:first-child{font-weight:600}
+.tnotes{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.tpart{margin-top:14px}.tpart h2{margin:0 0 6px;font-size:19px}
+.tbank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:10px;border-radius:12px;background:var(--pri2)}.tbank span{background:var(--surf);border-radius:8px;padding:3px 10px;font-weight:600;font-size:15px}
+.tlist{margin:0;padding-left:24px}.titem{padding:8px 0;border-bottom:1px solid var(--line)}.titem:last-child{border-bottom:0}
+.tq{font-size:17px;line-height:2}
+.tin{font:inherit;font-size:17px;min-height:36px;border:0;border-bottom:2px solid var(--pri);background:var(--surf2);border-radius:8px 8px 0 0;padding:2px 8px;color:var(--ink);margin:0 4px}
+.tin:focus{outline:2px solid var(--pri);outline-offset:1px}
+.tin.wide{display:block;width:100%;margin:6px 0 0;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px}
+textarea.tin{resize:vertical;line-height:1.5}
+.tin.ok{border-color:var(--good);background:var(--goodbg)}.tin.bad{border-color:var(--bad);background:var(--badbg)}.tin.close{border-color:#d98a00;background:light-dark(#fff4dc,#3a2e12)}
+.topts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.topts .chipbtn:disabled{opacity:1}
+.tfb{font-size:15px;margin-top:4px;line-height:1.5}.tfb .g{color:var(--good)}.tfb .c{color:#b87400}.tfb .b{color:var(--bad)}.tfb svg{width:15px;height:15px;vertical-align:-2px}.tfb .tru{display:block;font-size:14px}
+.taccents{position:sticky;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:14px;padding:6px;border-radius:14px;background:var(--surf);box-shadow:var(--sh)}.taccents .chipbtn{min-width:36px;justify-content:center;font-size:16px}
+.tkrow{text-align:left;width:100%;border:0;cursor:pointer;color:inherit;font:inherit}
+.errbox{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+@media(max-width:600px){.tvoc{grid-template-columns:minmax(0,1fr)}}
 .lacts .act{min-height:110px}
 .lacts .act.main{background:var(--pri);color:#fff}.lacts .act.main span{color:rgb(255 255 255/.85)}.lacts .act.main .ic{color:var(--acc)}
 .lacts .act.main:hover:not(:disabled){background:#2a55c4}
@@ -816,6 +838,11 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;overflow-wrap:normal;word-brea
 <section id="v-cards" class="view" hidden>
   <header class="dhead"><button type="button" class="iconbtn" id="fcBack" aria-label="Назад к уроку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">К уроку</span></button><h2 id="fcTitle">Карточки</h2><div class="dprog"><i id="fcProg" style="width:0"></i></div></header>
   <div class="dwrap" id="fcBox"></div>
+</section>
+
+<section id="v-tasks" class="view" hidden>
+  <header class="dhead"><button type="button" class="iconbtn" id="tkBack" aria-label="Назад к уроку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">К уроку</span></button><h2 id="tkTitle">Письменно</h2><div class="dprog"><i id="tkProg" style="width:0"></i></div></header>
+  <div class="dwrap tkwrap" id="tkBox"></div>
 </section>
 
 <!-- Upload words sheet -->
@@ -1223,7 +1250,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.5';const BUILD_DATE='2026-12-16';const SAX=window.__sa||null;
+const APP_VERSION='3.6';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1323,6 +1350,7 @@ const ICON={
   cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>',
   ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 4-3 5-3 8a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 1 1 4 0c0 1.5-1.5 2-1.5 3"/></svg>',
   target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
   pplay:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
   pstop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
 };
@@ -1392,7 +1420,7 @@ Reply with only JSON: {"text":"the sentence"}`,{modelTier:'quick',cache:false}),
 const ico=(k,sz)=>ICON[k].replace('<svg',`<svg width="${sz||18}" height="${sz||18}"`);
 
 /* ---------- State & storage (per learner profile) ---------- */
-const KEYS=['profile','lesson','vocab','errors','listen','lessons'];
+const KEYS=['profile','lesson','vocab','errors','listen','lessons','tasks'];
 const LS='ptTutor.v1.';
 function lsRaw(k){try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}}
 function lsRawSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}}
@@ -1406,13 +1434,14 @@ function lsGet(k){return lsRaw(kName(k))}
 function lsSet(k,v){lsRawSet(kName(k),v)}
 let REG=lsRaw('profiles');
 const S={};
-function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};S.listen=lsGet('listen')||{items:[]};S.lessons=lsGet('lessons')||{items:[]};fixShapes()}
+function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};S.listen=lsGet('listen')||{items:[]};S.lessons=lsGet('lessons')||{items:[]};S.tasks=lsGet('tasks')||{items:[]};fixShapes()}
 function fixShapes(){
   if(!S.lesson)S.lesson={lesson:null};
   if(!S.vocab||!Array.isArray(S.vocab.items))S.vocab={...(S.vocab||{}),items:[]};
   if(!S.errors||!S.errors.items||typeof S.errors.items!=='object')S.errors={...(S.errors||{}),items:{}};
   if(!S.listen||!Array.isArray(S.listen.items))S.listen={...(S.listen||{}),items:[]};
   if(!S.lessons||!Array.isArray(S.lessons.items))S.lessons={...(S.lessons||{}),items:[]};
+  if(!S.tasks||!Array.isArray(S.tasks.items))S.tasks={...(S.tasks||{}),items:[]};
 }
 function fixReg(){
   if(!REG||!Array.isArray(REG.list)||!REG.list.length)REG={list:[{id:'main',name:S.profile?.name||'',created:Date.now()}],u:REG?.u||0};
@@ -1586,7 +1615,7 @@ setInterval(reminderTick,60000);
 /* ---------- Routing ---------- */
 let cur='splash';
 function show(v){
-  cur=v;for(const id of ['splash','who','onb','main','lesson','sum','drill','listen','ldetail','cards'])$('#v-'+id).hidden=id!==v;
+  cur=v;for(const id of ['splash','who','onb','main','lesson','sum','drill','listen','ldetail','cards','tasks'])$('#v-'+id).hidden=id!==v;
   if(TTS&&speaking)TTS.stop().catch(()=>{});
   if(dictActive&&DICT)DICT.stop().catch(()=>{});
   closeModes();if($('#phrSheet'))$('#phrSheet').hidden=true;if($('#upSheet'))$('#upSheet').hidden=true;
@@ -1679,7 +1708,7 @@ function renderVoices(){
   box.innerHTML=`<label style="display:flex;flex-direction:column;gap:4px;flex:1 1 220px;font-size:14px">Женские роли<select data-v="voiceF" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);padding:0 8px;font-size:15px">${opt('f')}</select></label><button type="button" class="chipbtn" data-vtest="f">${ICON.play}Послушать</button><label style="display:flex;flex-direction:column;gap:4px;flex:1 1 220px;font-size:14px">Мужские роли<select data-v="voiceM" style="min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);padding:0 8px;font-size:15px">${opt('m')}</select></label><button type="button" class="chipbtn" data-vtest="m">${ICON.play}Послушать</button><span class="st muted" style="flex-basis:100%;font-size:14px">Лучше всего звучат голоса с пометкой «Natural» — они есть в Edge.</span>`;
 }
 /* progress transfer */
-function exportJson(){return JSON.stringify({app:'ptTutor',v:1,exported:new Date().toISOString(),profile:S.profile,vocab:S.vocab,errors:S.errors,listen:S.listen,lessons:S.lessons})}
+function exportJson(){return JSON.stringify({app:'ptTutor',v:1,exported:new Date().toISOString(),profile:S.profile,vocab:S.vocab,errors:S.errors,listen:S.listen,lessons:S.lessons,tasks:S.tasks})}
 $('#expBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(exportJson());$('#expSt').textContent='Скопировано. Откройте отдельную программу → «Перенести прогресс» и вставьте.'}
   catch(e){$('#impBox').hidden=false;$('#impText').value=exportJson();$('#impText').select();$('#expSt').textContent='Не удалось скопировать автоматически — текст выделен ниже, скопируйте его сами (Ctrl+C).'}
@@ -1693,7 +1722,7 @@ $('#impOpen').addEventListener('click',openImp);$('#impOpen2').addEventListener(
 function importText(t){
   let d;try{d=JSON.parse(String(t).trim())}catch(e){$('#impSt').textContent='Это не похоже на сохранённый прогресс. Скопируйте текст целиком.';return}
   if(!d||d.app!=='ptTutor'||!d.profile){$('#impSt').textContent='Это не похоже на сохранённый прогресс репетитора.';return}
-  S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};if(d.lessons&&Array.isArray(d.lessons.items))S.lessons={...d.lessons};
+  S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};if(d.lessons&&Array.isArray(d.lessons.items))S.lessons={...d.lessons};if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
   for(const k of ['profile','vocab','errors','listen','lessons'])save(k);
   $('#impSt').textContent=`Готово: ${S.vocab.items.length} ${plural(S.vocab.items.length,['фраза','фразы','фраз'])}, ${Object.keys(S.errors.items).length} ${plural(Object.keys(S.errors.items).length,['правило','правила','правил'])} в ошибках.`;
   onb={level:S.profile.level||onb.level,goal:S.profile.goal||onb.goal,mic:S.profile.mic||onb.mic,dg:S.profile.dailyGoal||20};renderOnb();
@@ -2620,6 +2649,7 @@ function renderLessonPage(){
     <button type="button" class="act" data-la="cards" ${nCards?'':'disabled'}><span class="ic">${ICON.cards}</span><b>Карточки</b><span>${nCards?`${nCards} ${plural(nCards,['карточка','карточки','карточек'])}`:'Добавьте слова'}</span></button>
     <button type="button" class="act" data-la="check" ${nCards?'':'disabled'}><span class="ic">${ICON.target}</span><b>Проверить себя</b><span>Скажите по-португальски</span></button>
     <button type="button" class="act" data-la="listen"><span class="ic">${ICON.ear}</span><b>Диалог на слух</b><span>${words.length?'С вашими словами':'Новый диалог'}</span></button>
+    ${(()=>{const tl=lessonTasks(ls.id);const op=tl.find(t=>!t.checkedAt);const last=tl.find(t=>t.checkedAt);return `<button type="button" class="act" data-la="write"><span class="ic">${ICON.pen}</span><b>Письменно</b><span>${op?'Продолжить задание':last?`Последнее: ${taskStats(last).ok} из ${taskStats(last).n}`:'Задание по уроку'}</span></button>`})()}
   </div>
   ${ls.kind==='phrases'?phrBlk.replace('margin-top:22px','margin-top:0')+'<div style="height:22px"></div>'+wordsBlk:wordsBlk+phrBlk}
   ${ls.kind==='teacher'||ls.kind==='custom'?`<div class="sumcard" style="margin-top:22px"><h2>Настройки урока</h2>
@@ -2634,6 +2664,7 @@ $('#ldBox').addEventListener('click',e=>{
     if(a.dataset.la==='talk')startLessonFor(ls.id);
     else if(a.dataset.la==='cards')openCards(ls.id);
     else if(a.dataset.la==='check')startLessonDrill(ls.id);
+    else if(a.dataset.la==='write')openTasks(ls.id);
     else if(a.dataset.la==='listen'){lsn={phase:'pick',back:'lesson:'+ls.id};show('listen');genDialog(lessonSitObj(ls),{words:w.map(v=>v.pt),lesson:ls.id})}
     return}
   const sb=e.target.closest('[data-say]');if(sb){speakId=null;say(sb.dataset.say,readerVoice());return}
@@ -2655,6 +2686,230 @@ function startLessonDrill(id){
   const items=lessonDrillItems(ls).sort(()=>Math.random()-.5).slice(0,12);if(!items.length)return;
   drill={kind:'review',title:'Проверка: '+ls.title,items,i:0,res:[],phase:'ask',back:'lesson:'+id};
   show('drill');renderDrill();
+}
+
+/* ---------- Written tasks (per lesson): generate, fill in, check ---------- */
+// Format mirrors the teacher-style worksheets: a hint block (vocabulary + grammar notes),
+// then parts A..E: fill from a word bank, put into the right form, choose, translate RU→PT, free writing.
+let tk=null; // {lid, id, phase:'list'|'gen'|'work'|'checking', err}
+const TASK_MAX=40;
+const ACCENTS=['á','à','â','ã','ç','é','ê','í','ó','ô','õ','ú'];
+const PART_RU={bank:'Вставьте слово',form:'Поставьте в нужную форму',choose:'Выберите вариант',translate:'Переведите на португальский',write:'Напишите сами'};
+function lessonTasks(lid){return S.tasks.items.filter(t=>t.lesson===lid).sort((a,b)=>b.created-a.created)}
+function taskById(id){return S.tasks.items.find(t=>t.id===id)}
+function taskItems(t){const out=[];t.parts.forEach((p,pi)=>p.items.forEach((it,ii)=>out.push({p,pi,it,ii,key:pi+'.'+ii})));return out}
+function taskStats(t){const all=taskItems(t);const r=t.results||{};const done=all.filter(x=>r[x.key]);return {n:all.length,ok:done.filter(x=>r[x.key].v==='correct').length,close:done.filter(x=>r[x.key].v==='close').length,checked:done.length}}
+function normAns(s){return String(s||'').toLowerCase().replace(/[.,!?;:«»"“”¿¡()]/g,' ').replace(/\s+/g,' ').trim()}
+function stripAcc(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+
+function openTasks(lid){
+  const list=lessonTasks(lid);
+  tk={lid,id:null,phase:'list',err:''};show('tasks');
+  const open=list.find(t=>!t.checkedAt);
+  if(open){tk.id=open.id;tk.phase='work'}
+  else if(!list.length){genTask(lid);return}
+  renderTasks();
+}
+function taskPrompt(ls){
+  const words=lessonWords(ls.id).map(v=>`${v.pt} — ${v.ru}`);
+  const phr=(PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>`${pt} — ${ru}`);
+  const src=[...words,...phr].slice(0,60);
+  const sit=lessonSitObj(ls);
+  const prev=lessonTasks(ls.id).slice(0,3).flatMap(t=>taskItems(t).map(x=>x.it.q||x.it.ru||'')).slice(0,40);
+  const errs=topErrors(5).map(e=>e.rule);
+  return `You write a written homework worksheet for a Russian-speaking adult learning European Portuguese (Portugal, PT-PT), level ${lv().id} (${lv().en||lv().ru}).
+Lesson topic: "${ls.title}". Situation: ${sit?.en||ls.scene||ls.title}.
+${src.length?`Words and phrases of this lesson (use them as the core of every part):\n${src.join('\n')}`:'The lesson has no word list yet: pick 15-20 useful everyday words for this topic.'}
+${errs.length?`The learner's frequent mistakes (weave in 1-2 items that practise them if they fit): ${errs.join('; ')}.`:''}
+${prev.length?`Do not repeat these items from earlier worksheets: ${prev.join(' | ')}`:''}
+${PTPT_FULL}
+Build the worksheet like a teacher's homework sheet:
+- "hint": 12-25 vocabulary entries {"pt","ru"} the learner needs for the whole sheet (lesson words first, then any extra words you use; nouns with article, verbs in infinitive).
+- "notes": 2-5 short grammar/usage notes in Russian with Portuguese examples relevant to the exercises (e.g. conjugation of a key verb, Dói-me vs Doem-me, estar a + infinitivo).
+- "parts", in this order:
+  1. {"type":"bank","title":"short Russian title","bank":[6-10 Portuguese words],"items":[6-8 × {"q":"Portuguese sentence with ___ for the gap","a":["accepted answer", "other accepted variants"],"ru":"Russian translation of the full sentence"}]}. Every bank word is used once at most; answers come from the bank.
+  2. {"type":"form","title":"...","items":[5-6 × {"q":"sentence with ___","base":"word in base form shown in brackets, e.g. costumar","a":["correct form",...],"ru":"translation"}]} — conjugate a verb (present, pretérito perfeito or imperfeito only) or agree a noun/adjective.
+  3. {"type":"choose","title":"...","items":[5 × {"q":"sentence with ___","options":["2-4 options"],"a":[index of the correct option as a number],"ru":"translation"}]} — typical choices: ser/estar, por/para, prepositions, Dói-me/Doem-me, perfeito/imperfeito, PT vs Brazilian word.
+  4. {"type":"translate","title":"...","items":[6-8 × {"ru":"Russian sentence","a":["natural PT-PT translation","another correct variant"]}]} — short everyday sentences built from the lesson words.
+  5. {"type":"write","title":"...","items":[1 × {"q":"task in Russian: write 4-6 sentences about ... (personal, related to the topic)","start":"a possible first sentence in Portuguese"}]}.
+Keep sentences short and natural for the level; only PT-PT spelling and vocabulary; one clearly correct answer per gap; "a" always lists every acceptable answer.
+Also give "title": a short Russian title of the worksheet (2-6 words).
+Reply with only JSON: {"title":"","hint":[{"pt":"","ru":""}],"notes":[""],"parts":[{"type":"","title":"","bank":[],"items":[]}]}`;
+}
+function cleanTask(r){
+  const str=x=>String(x??'').trim();
+  const parts=(Array.isArray(r?.parts)?r.parts:[]).filter(p=>p&&PART_RU[p.type]&&Array.isArray(p.items)).map(p=>({
+    type:p.type,title:str(p.title)||PART_RU[p.type],bank:Array.isArray(p.bank)?p.bank.map(str).filter(Boolean).slice(0,14):[],
+    items:p.items.filter(Boolean).slice(0,p.type==='write'?2:10).map(it=>({q:str(it.q),ru:str(it.ru),base:str(it.base),start:str(it.start),
+      options:Array.isArray(it.options)?it.options.map(str).filter(Boolean).slice(0,4):[],
+      a:(Array.isArray(it.a)?it.a:[it.a]).filter(x=>x!==undefined&&x!==null&&x!=='').map(x=>typeof x==='number'?x:str(x))})).filter(it=>it.q||it.ru)
+  })).filter(p=>p.items.length);
+  return {title:str(r?.title).slice(0,80),hint:(Array.isArray(r?.hint)?r.hint:[]).filter(h=>h&&h.pt).slice(0,30).map(h=>({pt:str(h.pt),ru:str(h.ru)})),notes:(Array.isArray(r?.notes)?r.notes:[]).map(str).filter(n=>n&&!mixedScript(n)).slice(0,6),parts};
+}
+async function genTask(lid){
+  const ls=lessonById(lid);if(!ls)return;
+  tk={lid,id:null,phase:'gen',err:''};show('tasks');renderTasks();
+  const sample=await getSample();
+  if(!sample){tk.phase='list';tk.err=errText({code:'no_sample'});renderTasks();return}
+  try{
+    let t=null;
+    for(const tier of ['default','default']){
+      const r=await sample.json(taskPrompt(ls),{modelTier:tier,cache:false});
+      t=cleanTask(r);if(t.parts.length>=3)break;
+    }
+    if(!t||t.parts.length<3)throw{code:'invalid_json'};
+    if(!tk||tk.lid!==lid)return;
+    const n=lessonTasks(lid).length+1;
+    const task={id:'T'+uid(),lesson:lid,created:Date.now(),num:n,title:t.title||ls.title,hint:t.hint,notes:t.notes,parts:t.parts,answers:{},results:null};
+    S.tasks.items.unshift(task);
+    if(S.tasks.items.length>TASK_MAX)S.tasks.items=S.tasks.items.slice(0,TASK_MAX);
+    save('tasks');tk.id=task.id;tk.phase='work';tk.err='';
+  }catch(e){if(!tk||tk.lid!==lid)return;tk.phase='list';tk.err=errText(e)}
+  renderTasks();
+}
+function blankHtml(q,inner){const i=q.indexOf('___');if(i<0)return `${esc(q)} ${inner}`;return `${esc(q.slice(0,i).replace(/_+$/,''))}${inner}${esc(q.slice(i).replace(/^_+/,''))}`}
+function itemHtml(t,x,ro){
+  const {p,it,key}=x;const ans=t.answers[key]??'';const res=t.results?.[key];
+  const cls=res?(res.v==='correct'?' ok':res.v==='close'?' close':' bad'):'';
+  const lock=ro||(res&&res.v==='correct');
+  let body='';
+  if(p.type==='bank'||p.type==='form'){
+    const w=Math.max(6,Math.min(22,((it.a[0]||'').length||6)+3));
+    body=`<div class="tq" lang="pt-PT">${blankHtml(it.q,`<input class="tin${cls}" data-tk="${key}" value="${esc(ans)}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" ${lock?'readonly':''} aria-label="Ответ">`)}${it.base?` <span class="muted">(${esc(it.base)})</span>`:''}</div>`;
+  }else if(p.type==='choose'){
+    body=`<div class="tq" lang="pt-PT">${esc(it.q)}</div><div class="topts">${it.options.map((o,oi)=>`<button type="button" class="chipbtn${String(ans)===String(oi)?' on':''}" data-tch="${key}" data-oi="${oi}" ${lock?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  }else if(p.type==='translate'){
+    body=`<div class="tq">${esc(it.ru)}</div><input class="tin wide${cls}" data-tk="${key}" value="${esc(ans)}" lang="pt-PT" autocomplete="off" spellcheck="false" placeholder="По-португальски…" ${lock?'readonly':''}>`;
+  }else{
+    body=`<div class="tq">${esc(it.q)}</div>${it.start?`<div class="muted" style="font-size:14px;margin:4px 0 6px">Можно начать так: <i lang="pt-PT">${esc(it.start)}</i></div>`:''}<textarea class="tin wide${cls}" data-tk="${key}" rows="6" lang="pt-PT" spellcheck="false" placeholder="Escreva aqui…" ${lock?'readonly':''}>${esc(ans)}</textarea>`;
+  }
+  let fb='';
+  if(res){
+    const mark=res.v==='correct'?`<b class="g">${ICON.check} Верно</b>`:res.v==='close'?'<b class="c">Почти</b>':'<b class="b">Ошибка</b>';
+    const showFix=res.fixed&&res.v!=='correct'||(p.type==='write'&&res.fixed&&normAns(res.fixed)!==normAns(ans));
+    fb=`<div class="tfb">${mark}${showFix?` <span lang="pt-PT">${p.type==='choose'?'Правильно: ':'→ '}<mark class="r">${esc(res.fixed)}</mark></span>`:''}${res.note?` <span class="muted">${esc(res.note)}</span>`:''}${it.ru&&p.type!=='translate'?` <span class="muted tru">${esc(it.ru)}</span>`:''}</div>`;
+  }
+  return `<li class="titem">${body}${fb}</li>`;
+}
+function renderTasks(){
+  const box=$('#tkBox');if(!tk||!box)return;
+  const ls=lessonById(tk.lid);
+  $('#tkTitle').textContent='Письменно: '+(ls?.title||'');
+  $('#tkProg').style.width='0';
+  if(tk.phase==='gen'){box.innerHTML=`<div class="empty"><span class="dots"><i></i><i></i><i></i></span><p style="margin:12px 0 0">Составляю задание по словам и теме урока… Обычно это 20–40 секунд.</p></div>`;return}
+  if(tk.phase==='list'||!taskById(tk.id)){
+    const list=lessonTasks(tk.lid);
+    box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}</div>`:''}
+    <div class="sec-h" style="margin-top:0"><h2 style="font-size:20px">Письменные задания</h2><button type="button" class="btn sm" id="tkNew">${ICON.plus}Новое задание</button></div>
+    <p class="muted" style="margin:0 0 14px">Программа составляет задание по словам и теме урока: вставить слово, поставить в нужную форму, выбрать вариант, перевести и написать несколько фраз о себе. Потом проверяет и объясняет ошибки.</p>
+    <div class="list">${list.length?list.map(t=>{const s=taskStats(t);return `<button type="button" class="wrow tkrow" data-topen="${t.id}"><div><div class="p">Задание ${t.num||''} · ${esc(t.title)}</div><div class="r">${new Date(t.created).toLocaleDateString('ru-RU')} · ${t.checkedAt?`верно ${s.ok} из ${s.n}`:'не проверено'}</div></div><span class="chipbtn">${t.checkedAt?'Открыть':'Продолжить'}</span></button>`}).join(''):'<div class="empty">Пока нет заданий.</div>'}</div>`;
+    return;
+  }
+  const t=taskById(tk.id);const all=taskItems(t);const st=taskStats(t);
+  const answered=all.filter(x=>String(t.answers[x.key]??'').trim()!=='').length;
+  $('#tkProg').style.width=Math.round(answered/all.length*100)+'%';
+  const L='ABCDEFGH';
+  box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}</div>`:''}
+  <div class="tkhead"><div><span class="ltag">Задание ${t.num||''}</span><h1 style="margin:6px 0 0;font-size:26px">${esc(t.title)}</h1></div>
+  ${t.checkedAt?`<div class="tkscore"><b>${st.ok}</b><span>из ${st.n} верно${st.close?` · почти: ${st.close}`:''}</span></div>`:''}</div>
+  <details class="sumcard thint" ${t.checkedAt?'':'open'}><summary><b>Подсказка</b> <span class="muted">слова и правила для задания</span></summary>
+    <div class="tvoc">${t.hint.map(h=>`<div><span lang="pt-PT">${esc(h.pt)}</span><span class="muted">${esc(h.ru)}</span></div>`).join('')}</div>
+    ${t.notes.length?`<ul class="tnotes">${t.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  </details>
+  ${t.parts.map((p,pi)=>`<section class="sumcard tpart"><h2>Часть ${L[pi]}. ${esc(p.title)}</h2><p class="muted" style="margin:-4px 0 10px;font-size:14px">${PART_RU[p.type]}${p.type==='choose'?'':''}</p>
+    ${p.bank.length?`<div class="tbank">${p.bank.map(b=>`<span lang="pt-PT">${esc(b)}</span>`).join('')}</div>`:''}
+    <ol class="tlist">${p.items.map((it,ii)=>itemHtml(t,{p,pi,it,ii,key:pi+'.'+ii},tk.phase==='checking')).join('')}</ol></section>`).join('')}
+  <div class="taccents" id="tkAcc" aria-label="Буквы с акцентами">${ACCENTS.map(a=>`<button type="button" class="chipbtn" data-acc="${a}" tabindex="-1">${a}</button>`).join('')}</div>
+  <div class="dact" style="justify-content:center;margin-top:18px">
+    ${tk.phase==='checking'?'<span class="muted"><span class="dots"><i></i><i></i><i></i></span> Проверяю…</span>'
+      :`<button type="button" class="btn" id="tkCheck" ${answered?'':'disabled'}>${ICON.check}${t.checkedAt?'Проверить снова':'Проверить'}</button>
+        <button type="button" class="btn line" id="tkList">Все задания</button>
+        ${t.checkedAt?'<button type="button" class="btn line" id="tkNew">Новое задание</button>':''}`}
+  </div>
+  ${t.checkedAt&&st.ok<st.n?'<p class="muted" style="text-align:center;font-size:14px">Исправьте ответы с ошибками прямо в полях и нажмите «Проверить снова».</p>':''}`;
+}
+let tkSaveT=null,tkFocus=null;
+function tkSaveSoon(){clearTimeout(tkSaveT);tkSaveT=setTimeout(()=>save('tasks'),600)}
+$('#tkBox').addEventListener('input',e=>{
+  const k=e.target.dataset?.tk;if(!k||!tk)return;const t=taskById(tk.id);if(!t)return;
+  t.answers[k]=e.target.value;if(t.results?.[k]&&t.results[k].v!=='correct'){delete t.results[k];e.target.classList.remove('bad','close')}
+  tkSaveSoon();const b=$('#tkCheck');if(b)b.disabled=false;
+});
+$('#tkBox').addEventListener('focusin',e=>{if(e.target.dataset?.tk)tkFocus=e.target});
+$('#tkBox').addEventListener('mousedown',e=>{if(e.target.closest('[data-acc]'))e.preventDefault()});
+$('#tkBox').addEventListener('click',e=>{
+  if(!tk)return;
+  const ac=e.target.closest('[data-acc]');
+  if(ac){const el=tkFocus;if(el&&document.body.contains(el)&&!el.readOnly){const s=el.selectionStart??el.value.length,en=el.selectionEnd??s;el.value=el.value.slice(0,s)+ac.dataset.acc+el.value.slice(en);el.focus();el.setSelectionRange(s+1,s+1);el.dispatchEvent(new Event('input',{bubbles:true}))}return}
+  const ch=e.target.closest('[data-tch]');
+  if(ch){const t=taskById(tk.id);if(!t)return;const k=ch.dataset.tch;t.answers[k]=ch.dataset.oi;if(t.results?.[k]&&t.results[k].v!=='correct')delete t.results[k];save('tasks');renderTasks();return}
+  const op=e.target.closest('[data-topen]');if(op){tk.id=op.dataset.topen;tk.phase='work';tk.err='';renderTasks();$('#v-tasks').scrollTop=0;return}
+  if(e.target.closest('#tkNew')){genTask(tk.lid);return}
+  if(e.target.closest('#tkList')){tk.phase='list';tk.err='';renderTasks();return}
+  if(e.target.closest('#tkCheck')){checkTask();return}
+});
+$('#tkBack').addEventListener('click',()=>{clearTimeout(tkSaveT);if(tk){save('tasks');openLessonPage(tk.lid)}else openMain('lessons')});
+
+async function checkTask(){
+  const t=taskById(tk?.id);if(!t)return;
+  clearTimeout(tkSaveT);
+  const res=t.results||{};const toAsk=[];
+  for(const x of taskItems(t)){
+    const {p,it,key}=x;const raw=String(t.answers[key]??'').trim();
+    if(res[key]?.v==='correct')continue;
+    if(!raw){delete res[key];continue}
+    if(p.type==='choose'){
+      const ci=Number(it.a[0]);const ok=Number(raw)===ci;
+      res[key]={v:ok?'correct':'wrong',fixed:it.options[ci]||'',note:''};
+      if(!ok)toAsk.push({key,type:'choose',q:it.q,expected:it.options[ci]||'',answer:it.options[+raw]||raw,local:true});
+      continue;
+    }
+    if(p.type!=='write'){
+      const acc=it.a.map(a=>normAns(a));const n=normAns(raw);
+      if(acc.includes(n)){res[key]={v:'correct',fixed:'',note:''};continue}
+      if(acc.some(a=>stripAcc(a)===stripAcc(n))){res[key]={v:'close',fixed:it.a[acc.findIndex(a=>stripAcc(a)===stripAcc(n))],note:'Проверьте знаки над буквами.'};continue}
+    }
+    toAsk.push({key,type:p.type,q:p.type==='translate'?it.ru:it.q,base:it.base,expected:p.type==='write'?'':it.a.join(' / '),answer:raw});
+  }
+  t.results=res;
+  if(!toAsk.length){finishCheck(t,[]);return}
+  tk.phase='checking';tk.err='';renderTasks();
+  const sample=await getSample();
+  if(!sample){tk.phase='work';tk.err=errText({code:'no_sample'});renderTasks();return}
+  try{
+    const r=await sample.json(`You check a written worksheet of a Russian-speaking learner of European Portuguese (PT-PT), level ${lv().id}. Worksheet: "${t.title}".
+For each item decide: "correct" (fully correct natural PT-PT; another correct wording than the expected one also counts), "close" (only a small slip: one missing or wrong accent mark, a typo, a missing article) or "wrong".
+Ignore capital letters and final punctuation. Brazilian-only words or grammar (gerund instead of "estar a", "você" in informal talk, trem, ônibus…) are a mistake.
+For "write" items: the learner wrote a short free text; judge it as a whole ("correct" if there are no real mistakes), put the fully corrected text in "fixed" (keep their ideas and wording where correct) and list the corrections briefly in "note".
+For "choose" items the learner picked a wrong option: only explain why in "note".
+"fixed": the learner's answer corrected into correct PT-PT (for gaps: just the word(s) for the gap).
+"note": one or two short sentences in Russian explaining the mistake (the rule), empty when correct.
+Also "rules": up to 4 recurring mistake types {"rule":"short Russian name of the rule, e.g. «Согласование рода», «Предлог em + o = no»","wrong":"learner's wrong fragment","right":"correct fragment","why":"short Russian explanation"}.
+Items:
+${toAsk.map(x=>JSON.stringify({id:x.key,type:x.type,task:x.q,base_word:x.base||undefined,expected:x.expected||undefined,answer:x.answer})).join('\n')}
+Reply with only JSON: {"results":[{"id":"","verdict":"correct|close|wrong","fixed":"","note":""}],"rules":[{"rule":"","wrong":"","right":"","why":""}]}`,{modelTier:'default',cache:false});
+    const got=new Map((Array.isArray(r?.results)?r.results:[]).map(x=>[String(x?.id),x]));
+    for(const x of toAsk){
+      const g=got.get(x.key);if(!g){if(!x.local)delete res[x.key];continue}
+      const note=mixedScript(g.note)?'':String(g.note||'').trim();
+      if(x.local){res[x.key].note=note;continue}
+      const v=['correct','close','wrong'].includes(g.verdict)?g.verdict:'wrong';
+      res[x.key]={v,fixed:String(g.fixed||'').trim(),note:v==='correct'&&x.type!=='write'?'':note};
+    }
+    finishCheck(t,Array.isArray(r?.rules)?r.rules:[]);
+  }catch(e){tk.phase='work';tk.err=errText(e);save('tasks');renderTasks()}
+}
+function finishCheck(t,rules){
+  t.checkedAt=Date.now();tk.phase='work';tk.err='';
+  let ch=false;
+  for(const f of rules.slice(0,4)){
+    const key=String(f?.rule||'').trim().slice(0,80);if(!key||mixedScript(key))continue;
+    const e=S.errors.items[key]||{rule:key,count:0};
+    e.count++;e.wrong=String(f.wrong||'');e.right=String(f.right||'');e.why=String(f.why||'');e.last=Date.now();S.errors.items[key]=e;ch=true;
+  }
+  if(ch)save('errors');
+  save('tasks');renderTasks();
+  const sc=$('#v-tasks .tkscore');if(sc)sc.scrollIntoView({block:'center',behavior:'smooth'});
 }
 
 /* ---------- Flashcards ---------- */
