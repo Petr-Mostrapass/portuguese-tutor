@@ -1271,7 +1271,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.19';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.20';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1378,7 +1378,17 @@ const ICON={
 
 /* ---------- Helpers ---------- */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Model replies sometimes say «в PT-PT» despite the instructions: spell the variant out in Russian text.
+const VAR_RU={pt:['европейский португальский','европейского португальского','европейском португальском','европейскому португальскому'],br:['бразильский португальский','бразильского португальского','бразильском португальском','бразильскому португальскому']};
+function ruVariants(s){
+  if(!/PT-(PT|BR)/i.test(s))return s;
+  return s.replace(/(^|[\s(«"])(в|во|на|о|об|для|из|до|от|у|без|к|по)?(\s*)(\()?PT-(PT|BR)(\))?(?=$|[\s.,;:!?)»"])/gi,(m,pre,prep,sp,op,v,cl)=>{
+    const f=VAR_RU[v.toLowerCase()==='pt'?'pt':'br'];const p=(prep||'').toLowerCase();
+    const w=['в','во','на','о','об'].includes(p)?f[2]:['для','из','до','от','у','без'].includes(p)?f[1]:['к','по'].includes(p)?f[3]:f[0];
+    return pre+(prep?prep+sp:'')+(op&&cl?'('+w+')':w);
+  });
+}
+const esc=s=>ruVariants(String(s??'')).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dstr(new Date());
