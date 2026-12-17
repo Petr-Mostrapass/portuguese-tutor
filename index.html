@@ -1271,7 +1271,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.20';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.21';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2417,12 +2417,14 @@ let drill=null;
 const BOX_DAYS=[1,2,4,7,14,30];
 function startReview(){
   let items=dueItems();
-  if(!items.length)items=[...S.vocab.items].sort((a,b)=>(a.box||0)-(b.box||0)).slice(0,10);
+  // Nothing due: practise the weakest words, in a different mix each time.
+  if(!items.length)items=[...S.vocab.items].map(v=>({v,r:(v.box||0)+Math.random()*1.5})).sort((a,b)=>a.r-b.r).slice(0,10).map(x=>x.v);
   items=items.slice(0,12).map(v=>({ru:v.ru||'(без перевода)',pt:v.pt,vid:v.id}));
   if(!items.length)return;
   drill={kind:'review',title:'Повторение словаря',items,i:0,res:[],phase:'ask'};
   show('drill');renderDrill();
 }
+const DRILL_TOPICS=['кафе и пастелария','рынок и супермаркет','транспорт и дорога','работа и коллеги','семья и дети','соседи и дом','погода','врач и аптека','магазин одежды','банк и почта','выходные и отдых','школа','ресторан','звонок по телефону','путешествие'];
 async function startErrDrill(er){
   drill={kind:'error',title:'Тренировка: '+er.rule,rule:er.rule,items:[],i:0,res:[],phase:'loading'};
   show('drill');renderDrill();
@@ -2432,8 +2434,11 @@ async function startErrDrill(er){
   try{
     const r=await sample.json(`Create 5 short practice sentences for a Russian speaker learning European Portuguese (PT-PT), level ${l.id} (${l.en}), to practise this weak point: «${er.rule}»${er.wrong||er.right?` (typical mistake: "${er.wrong}" instead of "${er.right}")`:''}${er.why?`. Rule: ${er.why}`:''}.
 Each item: ONE Russian sentence to translate (no mini-dialogues with dashes, no question-and-answer pairs), and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. Make every Russian sentence unambiguous for the translation: when the Portuguese depends on who is spoken to or who speaks, say it in brackets at the end in Russian, e.g. «(к мужчине, вежливо)», «(к женщине, на «вы»)», «(к другу, на «ты»)», «(говорит женщина)». Russian «Вы» alone does not tell the gender: add the bracket whenever the answer uses o senhor / a senhora or a gendered form. ${PTPT_FULL}
+Use these everyday topics this time (vary vocabulary): ${DRILL_TOPICS.slice().sort(()=>Math.random()-.5).slice(0,3).join(', ')}.
+${(er.seen||[]).length?`Never reuse or closely paraphrase these sentences the learner has already practised:\n${er.seen.slice(-40).join('\n')}`:''}
 Reply with only JSON: {"items":[{"ru":"","pt":""}]}`,{modelTier:'default',cache:false});
-    const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.ru&&x.pt).slice(0,5).map(x=>({ru:String(x.ru),pt:String(x.pt)}));
+    const seenN=new Set((er.seen||[]).map(x=>normAns(x)));
+    const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.ru&&x.pt&&!seenN.has(normAns(x.ru))).slice(0,5).map(x=>({ru:String(x.ru),pt:String(x.pt)}));
     if(!items.length)throw{code:'invalid_json'};
     if(!drill||drill.rule!==er.rule)return;
     drill.items=items;drill.phase='ask';renderDrill();
@@ -2531,7 +2536,14 @@ function applyBox(it,v){
 }
 function finishDrill(silent){
   const d=drill;if(!d)return;
-  if(d.kind==='error'&&d.res.length){const e=S.errors.items[d.rule];if(e){e.practiced=(e.practiced||0)+1;save('errors')}}
+  if(d.kind==='error'&&d.res.length){const e=S.errors.items[d.rule];if(e){
+    e.practiced=(e.practiced||0)+1;
+    e.seen=[...(e.seen||[]),...d.items.map(x=>x.ru)].slice(-60);
+    const ok=d.res.filter(r=>(r.first||r.v)==='correct').length;
+    // A good run makes this rule less urgent, so the next training picks another weak point.
+    if(ok>=Math.ceil(d.items.length*0.8))e.count=Math.max(0,(e.count||1)-2);
+    save('errors')}}
+  if(d.kind==='review'&&d.back?.startsWith('lesson:')){d.items.forEach((it,i)=>{const r=d.res[i];if(r&&!it.vid&&r.v!=='pass')pbBox(it.pt,r.first||r.v)});save('profile')}
   if(silent)return;
   d.phase='end';renderDrill();
 }
@@ -2749,9 +2761,25 @@ function lessonDrillItems(ls){
   if(w.length)return w.map(v=>({ru:v.ru||'(без перевода)',pt:v.pt,vid:v.id}));
   return (PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>({ru,pt:pt.replace(/\s*\(.*?\)\s*/g,' ').trim()}));
 }
+// Spaced repetition for built-in phrasebook phrases (they are not in the learner's dictionary).
+function pbBox(pt,v){
+  const p=S.profile;if(!p)return;p.pbs=p.pbs||{};const x=p.pbs[pt]||{box:0};
+  if(v==='correct'){x.box=Math.min(5,(x.box||0)+1);x.due=addDays(BOX_DAYS[x.box])}else{x.box=0;x.due=addDays(1)}
+  p.pbs[pt]=x;
+}
+function itemState(it){
+  if(it.vid){const v=S.vocab.items.find(y=>y.id===it.vid);return v&&v.box?{box:v.box,due:v.due}:null}
+  return S.profile?.pbs?.[it.pt]||null;
+}
+// Order: never practised, then due, then the rest by box; items learnt (due in the future) come last.
+function pickDrillItems(items,n){
+  const t=today();
+  const rank=it=>{const st=itemState(it);if(!st)return 0;if((st.due||t)<=t)return 1+(st.box||0)/10;return 3+(st.box||0)};
+  return items.map(it=>({it,r:rank(it)+Math.random()*0.5})).sort((a,b)=>a.r-b.r).slice(0,n).map(x=>x.it).sort(()=>Math.random()-.5);
+}
 function startLessonDrill(id){
   const ls=lessonById(id);if(!ls)return;
-  const items=lessonDrillItems(ls).sort(()=>Math.random()-.5).slice(0,12);if(!items.length)return;
+  const items=pickDrillItems(lessonDrillItems(ls),12);if(!items.length)return;
   drill={kind:'review',title:'Проверка: '+ls.title,items,i:0,res:[],phase:'ask',back:'lesson:'+id};
   show('drill');renderDrill();
 }
