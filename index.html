@@ -1257,7 +1257,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.12';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.13';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1537,9 +1537,29 @@ function dayCount(){const d=S.profile?.day;return d&&d.date===today()?d.n:0}
 function addActivity(n){
   const p=S.profile;if(!p)return;const t=today();
   if(p.lastDay!==t){p.streak=p.lastDay===yesterday()?(p.streak||0)+1:1;p.lastDay=t}
+  p.days=[...new Set([...(p.days||[]),t])].sort().slice(-400);
   p.day={date:t,n:dayCount()+n};save('profile');
 }
-function streakNow(){const p=S.profile;if(!p?.lastDay)return 0;return(p.lastDay===today()||p.lastDay===yesterday())?(p.streak||0):0}
+// Streak = consecutive active days ending today (or yesterday). Active days are gathered from every trace
+// of study, so progress moved between the Claude and the standalone version is not lost.
+const dms=ms=>dstr(new Date(ms));
+function activeDays(){
+  const p=S.profile||{};const set=new Set(p.days||[]);
+  if(p.lastDay){set.add(p.lastDay);const d=new Date(p.lastDay+'T12:00:00');for(let k=1;k<(p.streak||0);k++){d.setDate(d.getDate()-1);set.add(dstr(d))}}
+  if(p.day?.date&&p.day.n)set.add(p.day.date);
+  for(const h of p.history||[])if(h?.date)set.add(h.date);
+  for(const v of S.vocab?.items||[])if(v.added)set.add(dms(v.added));
+  for(const l of S.listen?.items||[])if(l.created)set.add(dms(l.created));
+  for(const t of S.tasks?.items||[]){if(t.created)set.add(dms(t.created));if(t.checkedAt)set.add(dms(t.checkedAt))}
+  for(const e of Object.values(S.errors?.items||{}))if(e.last)set.add(dms(e.last));
+  return set;
+}
+function streakNow(){
+  const set=activeDays();const d=new Date();
+  if(!set.has(dstr(d))){d.setDate(d.getDate()-1);if(!set.has(dstr(d)))return 0}
+  let n=0;while(set.has(dstr(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
 function topErrors(n){return Object.values(S.errors.items||{}).sort((a,b)=>b.count-a.count||(b.last||0)-(a.last||0)).slice(0,n)}
 function orderedSits(){const g=GOALS.find(x=>x.id===S.profile?.goal);const f=g?.first||'cafe';return[sitById(f),...SITS.filter(s=>s.id!==f)]}
 
@@ -1735,7 +1755,8 @@ $('#impOpen').addEventListener('click',openImp);$('#impOpen2').addEventListener(
 function importText(t){
   let d;try{d=JSON.parse(String(t).trim())}catch(e){$('#impSt').textContent='Это не похоже на сохранённый прогресс. Скопируйте текст целиком.';return}
   if(!d||d.app!=='ptTutor'||!d.profile){$('#impSt').textContent='Это не похоже на сохранённый прогресс репетитора.';return}
-  S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};if(d.lessons&&Array.isArray(d.lessons.items))S.lessons={...d.lessons};if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
+  const localDays=[...activeDays()];
+  S.profile={...d.profile,u:0};S.profile.days=[...new Set([...(d.profile.days||[]),...localDays])].sort().slice(-400);S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};if(d.lessons&&Array.isArray(d.lessons.items))S.lessons={...d.lessons};if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
   if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
   for(const k of ['profile','vocab','errors','listen','lessons','tasks'])save(k);
   $('#impSt').textContent=`Готово: ${S.vocab.items.length} ${plural(S.vocab.items.length,['фраза','фразы','фраз'])}, ${Object.keys(S.errors.items).length} ${plural(Object.keys(S.errors.items).length,['правило','правила','правил'])} в ошибках.`;
@@ -1891,7 +1912,7 @@ function renderHome(){
   }else{
     const st=streakNow();
     $('#greetP').textContent=st>1?`Вы занимаетесь ${st} ${plural(st,['день','дня','дней'])} подряд. Не прерывайте серию!`:'Десять минут разговора каждый день — и португальский заговорит сам.';
-    $('#statsBox').innerHTML=`<div class="stats"><div class="stat fire"><b>${st}</b><span>${plural(st,['день','дня','дней'])} подряд</span></div><div class="stat"><b>${done}</b><span>${plural(done,['урок пройден','урока пройдено','уроков пройдено'])}</span></div><div class="stat"><b>${voc}</b><span>${plural(voc,['фраза','фразы','фраз'])} в словаре</span></div></div>`;
+    $('#statsBox').innerHTML=`<div class="stats"><div class="stat fire" title="${esc('Дни занятий: '+[...activeDays()].sort().slice(-14).map(x=>x.slice(8)+'.'+x.slice(5,7)).join(', '))}"><b>${st}</b><span>${plural(st,['день','дня','дней'])} подряд</span></div><div class="stat"><b>${done}</b><span>${plural(done,['урок пройден','урока пройдено','уроков пройдено'])}</span></div><div class="stat"><b>${voc}</b><span>${plural(voc,['фраза','фразы','фраз'])} в словаре</span></div></div>`;
   }
   if(curL){
     const s=sitById(curL.sit);const said=curL.msgs.filter(m=>m.role==='u').length;
