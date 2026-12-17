@@ -47,6 +47,7 @@
     const a=Math.min(...['{','['].map(c=>{const i=t.indexOf(c);return i<0?Infinity:i}));
     const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
     if(a<b&&a!==Infinity){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+    console.warn('Claude reply was not valid JSON:',t.slice(0,2000));
     throw {code:'invalid_json',message:'Reply was not JSON',text:t};
   }
   // Images (photos of lesson notes) go to the API as base64 blocks before the text.
@@ -69,7 +70,7 @@
       res=await fetch('https://api.anthropic.com/v1/messages',{
         method:'POST',signal:opts.signal,
         headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify({model:m.id,max_tokens:opts.maxTokens||4000,messages:[{role:'user',content:await buildContent(prompt,opts.images)}]})
+        body:JSON.stringify({model:m.id,max_tokens:opts.maxTokens||8000,messages:[{role:'user',content:await buildContent(prompt,opts.images)}]})
       });
     }catch(e){throw e&&e.name==='AbortError'?{code:'cancelled'}:{code:'network',message:String(e&&e.message||e)}}
     if(!res.ok){
@@ -85,6 +86,7 @@
     trackUsage(m,j.usage);
     const text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
     if(!text.trim())throw {code:'empty_completion'};
+    if(j.stop_reason==='max_tokens')console.warn('Claude reply was cut at max_tokens');
     return text;
   }
   const sample=async(prompt,opts)=>({text:await callApi(typeof prompt==='string'?prompt:prompt.map(x=>x.content).join('\n\n'),opts),truncated:false});
@@ -787,7 +789,7 @@ textarea.tin{resize:vertical;line-height:1.5}
 .tfb{font-size:15px;margin-top:4px;line-height:1.5}.tfb .g{color:var(--good)}.tfb .c{color:#b87400}.tfb .b{color:var(--bad)}.tfb svg{width:15px;height:15px;vertical-align:-2px}.tfb .tru{display:block;font-size:14px}
 .taccents{position:sticky;bottom:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:14px;padding:6px;border-radius:14px;background:var(--surf);box-shadow:var(--sh)}.taccents .chipbtn{min-width:36px;justify-content:center;font-size:16px}
 .tkrow{text-align:left;width:100%;border:0;cursor:pointer;color:inherit;font:inherit}
-.errbox{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.errbox{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 16px;margin-bottom:14px}
 @media(max-width:600px){.tvoc{grid-template-columns:minmax(0,1fr)}}
 .lacts .act{min-height:110px}
 .lacts .act.main{background:var(--pri);color:#fff}.lacts .act.main span{color:rgb(255 255 255/.85)}.lacts .act.main .ic{color:var(--acc)}
@@ -1250,7 +1252,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.6';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.7';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2710,7 +2712,7 @@ function openTasks(lid){
   else if(!list.length){genTask(lid);return}
   renderTasks();
 }
-function taskPrompt(ls){
+function taskPrompt(ls,half){
   const words=lessonWords(ls.id).map(v=>`${v.pt} — ${v.ru}`);
   const phr=(PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>`${pt} — ${ru}`);
   const src=[...words,...phr].slice(0,60);
@@ -2723,18 +2725,22 @@ ${src.length?`Words and phrases of this lesson (use them as the core of every pa
 ${errs.length?`The learner's frequent mistakes (weave in 1-2 items that practise them if they fit): ${errs.join('; ')}.`:''}
 ${prev.length?`Do not repeat these items from earlier worksheets: ${prev.join(' | ')}`:''}
 ${PTPT_FULL}
-Build the worksheet like a teacher's homework sheet:
-- "hint": 12-25 vocabulary entries {"pt","ru"} the learner needs for the whole sheet (lesson words first, then any extra words you use; nouns with article, verbs in infinitive).
-- "notes": 2-5 short grammar/usage notes in Russian with Portuguese examples relevant to the exercises (e.g. conjugation of a key verb, Dói-me vs Doem-me, estar a + infinitivo).
+${half===1?`Write the FIRST half of the worksheet:
+- "hint": 10-18 vocabulary entries {"pt","ru"} needed for this half (lesson words first; nouns with article, verbs in infinitive).
+- "notes": 2-4 short grammar/usage notes in Russian with a Portuguese example each, relevant to these exercises.
 - "parts", in this order:
-  1. {"type":"bank","title":"short Russian title","bank":[6-10 Portuguese words],"items":[6-8 × {"q":"Portuguese sentence with ___ for the gap","a":["accepted answer", "other accepted variants"],"ru":"Russian translation of the full sentence"}]}. Every bank word is used once at most; answers come from the bank.
-  2. {"type":"form","title":"...","items":[5-6 × {"q":"sentence with ___","base":"word in base form shown in brackets, e.g. costumar","a":["correct form",...],"ru":"translation"}]} — conjugate a verb (present, pretérito perfeito or imperfeito only) or agree a noun/adjective.
-  3. {"type":"choose","title":"...","items":[5 × {"q":"sentence with ___","options":["2-4 options"],"a":[index of the correct option as a number],"ru":"translation"}]} — typical choices: ser/estar, por/para, prepositions, Dói-me/Doem-me, perfeito/imperfeito, PT vs Brazilian word.
-  4. {"type":"translate","title":"...","items":[6-8 × {"ru":"Russian sentence","a":["natural PT-PT translation","another correct variant"]}]} — short everyday sentences built from the lesson words.
-  5. {"type":"write","title":"...","items":[1 × {"q":"task in Russian: write 4-6 sentences about ... (personal, related to the topic)","start":"a possible first sentence in Portuguese"}]}.
-Keep sentences short and natural for the level; only PT-PT spelling and vocabulary; one clearly correct answer per gap; "a" always lists every acceptable answer.
-Also give "title": a short Russian title of the worksheet (2-6 words).
-Reply with only JSON: {"title":"","hint":[{"pt":"","ru":""}],"notes":[""],"parts":[{"type":"","title":"","bank":[],"items":[]}]}`;
+  1. {"type":"bank","title":"short Russian title","bank":[6-8 Portuguese words],"items":[6 × {"q":"Portuguese sentence with ___ for the gap","a":["accepted answer"],"ru":"short Russian translation"}]} — answers come from the bank, each bank word used at most once.
+  2. {"type":"form","title":"...","items":[5 × {"q":"sentence with ___","base":"base form, e.g. costumar","a":["correct form"],"ru":"short translation"}]} — conjugate a verb (present, pretérito perfeito or imperfeito only) or agree a noun/adjective.
+  3. {"type":"choose","title":"...","items":[4 × {"q":"sentence with ___","options":["2-3 options"],"a":[index of the correct option, a number],"ru":"short translation"}]} — e.g. ser/estar, por/para, prepositions, perfeito/imperfeito, PT vs Brazilian word.
+Also "title": a short Russian title of the whole worksheet (2-6 words).
+Reply with only JSON: {"title":"","hint":[{"pt":"","ru":""}],"notes":[""],"parts":[{"type":"","title":"","bank":[],"items":[]}]}`
+:`Write the SECOND half of the worksheet:
+- "hint": 4-10 extra vocabulary entries {"pt","ru"} the learner may need for this half and that are not obvious.
+- "parts", in this order:
+  1. {"type":"translate","title":"short Russian title","items":[6 × {"ru":"short Russian everyday sentence","a":["natural PT-PT translation","another correct variant"]}]} — built from the lesson words.
+  2. {"type":"write","title":"...","items":[1 × {"q":"task in Russian: write 4-6 sentences about ... (personal, related to the topic)","start":"a possible first sentence in Portuguese"}]}.
+Reply with only JSON: {"hint":[{"pt":"","ru":""}],"parts":[{"type":"","title":"","items":[]}]}`}
+Keep sentences short and natural for the level; only PT-PT spelling and vocabulary; one clearly correct answer per gap; "a" lists every acceptable answer. Keep the JSON compact: no extra fields, no comments.`;
 }
 function cleanTask(r){
   const str=x=>String(x??'').trim();
@@ -2752,12 +2758,12 @@ async function genTask(lid){
   const sample=await getSample();
   if(!sample){tk.phase='list';tk.err=errText({code:'no_sample'});renderTasks();return}
   try{
-    let t=null;
-    for(const tier of ['default','default']){
-      const r=await sample.json(taskPrompt(ls),{modelTier:tier,cache:false});
-      t=cleanTask(r);if(t.parts.length>=3)break;
-    }
-    if(!t||t.parts.length<3)throw{code:'invalid_json'};
+    // Two smaller requests in parallel: faster, and each reply stays well under the output limit.
+    const half=async h=>{let last;for(let i=0;i<2;i++){try{const t=cleanTask(await sample.json(taskPrompt(ls,h),{modelTier:'default',cache:false}));if(t.parts.length)return t;last={code:'invalid_json'}}catch(e){last=e;if(e?.code&&!['invalid_json','empty_completion','upstream_error'].includes(e.code))break}}throw last};
+    const [a,b]=await Promise.all([half(1),half(2)]);
+    const seen=new Set();const hint=[...a.hint,...b.hint].filter(h=>{const k=h.pt.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+    const t={title:a.title,hint,notes:a.notes,parts:[...a.parts,...b.parts]};
+    if(t.parts.length<3)throw{code:'invalid_json'};
     if(!tk||tk.lid!==lid)return;
     const n=lessonTasks(lid).length+1;
     const task={id:'T'+uid(),lesson:lid,created:Date.now(),num:n,title:t.title||ls.title,hint:t.hint,notes:t.notes,parts:t.parts,answers:{},results:null};
@@ -2796,10 +2802,10 @@ function renderTasks(){
   const ls=lessonById(tk.lid);
   $('#tkTitle').textContent='Письменно: '+(ls?.title||'');
   $('#tkProg').style.width='0';
-  if(tk.phase==='gen'){box.innerHTML=`<div class="empty"><span class="dots"><i></i><i></i><i></i></span><p style="margin:12px 0 0">Составляю задание по словам и теме урока… Обычно это 20–40 секунд.</p></div>`;return}
+  if(tk.phase==='gen'){box.innerHTML=`<div class="empty"><span class="dots"><i></i><i></i><i></i></span><p style="margin:12px 0 0">Составляю задание по словам и теме урока… Обычно это 30–60 секунд.</p></div>`;return}
   if(tk.phase==='list'||!taskById(tk.id)){
     const list=lessonTasks(tk.lid);
-    box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}</div>`:''}
+    box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}<button type="button" class="btn sm" id="tkRetryGen" style="margin-left:12px">Повторить</button></div>`:''}
     <div class="sec-h" style="margin-top:0"><h2 style="font-size:20px">Письменные задания</h2><button type="button" class="btn sm" id="tkNew">${ICON.plus}Новое задание</button></div>
     <p class="muted" style="margin:0 0 14px">Программа составляет задание по словам и теме урока: вставить слово, поставить в нужную форму, выбрать вариант, перевести и написать несколько фраз о себе. Потом проверяет и объясняет ошибки.</p>
     <div class="list">${list.length?list.map(t=>{const s=taskStats(t);return `<button type="button" class="wrow tkrow" data-topen="${t.id}"><div><div class="p">Задание ${t.num||''} · ${esc(t.title)}</div><div class="r">${new Date(t.created).toLocaleDateString('ru-RU')} · ${t.checkedAt?`верно ${s.ok} из ${s.n}`:'не проверено'}</div></div><span class="chipbtn">${t.checkedAt?'Открыть':'Продолжить'}</span></button>`}).join(''):'<div class="empty">Пока нет заданий.</div>'}</div>`;
@@ -2809,7 +2815,7 @@ function renderTasks(){
   const answered=all.filter(x=>String(t.answers[x.key]??'').trim()!=='').length;
   $('#tkProg').style.width=Math.round(answered/all.length*100)+'%';
   const L='ABCDEFGH';
-  box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}</div>`:''}
+  box.innerHTML=`${tk.err?`<div class="errbox" role="alert">${esc(tk.err)}<button type="button" class="btn sm" id="tkRetryChk" style="margin-left:12px">Повторить</button></div>`:''}
   <div class="tkhead"><div><span class="ltag">Задание ${t.num||''}</span><h1 style="margin:6px 0 0;font-size:26px">${esc(t.title)}</h1></div>
   ${t.checkedAt?`<div class="tkscore"><b>${st.ok}</b><span>из ${st.n} верно${st.close?` · почти: ${st.close}`:''}</span></div>`:''}</div>
   <details class="sumcard thint" ${t.checkedAt?'':'open'}><summary><b>Подсказка</b> <span class="muted">слова и правила для задания</span></summary>
@@ -2844,7 +2850,8 @@ $('#tkBox').addEventListener('click',e=>{
   const ch=e.target.closest('[data-tch]');
   if(ch){const t=taskById(tk.id);if(!t)return;const k=ch.dataset.tch;t.answers[k]=ch.dataset.oi;if(t.results?.[k]&&t.results[k].v!=='correct')delete t.results[k];save('tasks');renderTasks();return}
   const op=e.target.closest('[data-topen]');if(op){tk.id=op.dataset.topen;tk.phase='work';tk.err='';renderTasks();$('#v-tasks').scrollTop=0;return}
-  if(e.target.closest('#tkNew')){genTask(tk.lid);return}
+  if(e.target.closest('#tkNew')||e.target.closest('#tkRetryGen')){genTask(tk.lid);return}
+  if(e.target.closest('#tkRetryChk')){checkTask();return}
   if(e.target.closest('#tkList')){tk.phase='list';tk.err='';renderTasks();return}
   if(e.target.closest('#tkCheck')){checkTask();return}
 });
