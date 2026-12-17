@@ -923,7 +923,7 @@ general:[
 ],
 cafe:[
   ['Bom dia! Queria uma bica, se faz favor.','Доброе утро! Мне эспрессо, пожалуйста.'],
-  ['Era um galão e um pastel de nata.','Мне галау и паштел-де-ната.'],
+  ['Era um galão e um pastel de nata.','Мне латте в стакане (galão) и пирожное с заварным кремом (pastel de nata).'],
   ['Uma meia de leite, se faz favor.','Кофе с молоком (пополам), пожалуйста.'],
   ['Um abatanado. / Um pingo.','Американо. / Эспрессо с каплей молока.'],
   ['É para comer aqui ou para levar?','Здесь или с собой?'],
@@ -1184,6 +1184,8 @@ f_slang:[
 ]});
 PT_AVOID.push(['Não entendi','Não percebi'],['Tudo bom? / E aí?','Tudo bem? / Então?'],['Tá bom / Beleza','Está bem / Combinado'],['Valeu!','Obrigado!'],['Nossa!','Ena! / A sério?'],['Imagina! (в ответ на спасибо)','De nada / Ora essa!'],['Até a vista','Até à vista'],['Há chuva','Está a chover'],['Como você diz?','Como disse?'],['Mano / Cara (обращение)','Pá / Meu (очень неформально)'],['Muito (в значении «очень много»)','Bué (разг.)']);
 function phrasesFor(sitId){return [...(PB[sitId]||[]),...PB.general]}
+// Russian side of every translation: natural Russian, no made-up transliterations of Portuguese words.
+const RU_STYLE=`Russian translations and explanations: write natural Russian. Never transliterate Portuguese words into Cyrillic (no «галау», «бика», «паштел»): translate the meaning, and for food, drinks and things with no Russian equivalent describe them in Russian and add the Portuguese word in brackets, e.g. galão → «латте в стакане (galão)», bica → «эспрессо», meia de leite → «кофе с молоком», pastel de nata → «пирожное с заварным кремом (pastel de nata)», tosta mista → «горячий бутерброд с ветчиной и сыром», bifana → «булочка со свининой (bifana)», multibanco → «банкомат» or «платёжный терминал», pastelaria → «кондитерская-кафе». Keep Portuguese names of people and places as they are, in Latin letters.`;
 const PT_STYLE=`Sound like real people in Portugal today. Typical everyday expressions: ${PB.general.map(p=>p[0]).join(' | ')}. People and things you must NEVER use (textbook or Brazilian) and what to say instead: ${PT_AVOID.map(([a,b])=>a+' → '+b).join('; ')}. Object pronouns go after the verb in statements (chamo-me, dê-me, diz-me), as in Portugal. Use "se faz favor" as often as "por favor"; customers ask with "Queria…", "Era…", "Pode ser…?" rather than "Quero…"; staff say "Faça favor", "Diga", "Mais alguma coisa?".`;
 function scenePhrases(sitId){const l=PB[sitId];return l?`Phrases people really use in this situation (use them where natural, adapted to the level): ${l.map(p=>p[0]).join(' | ')}.`:''}
 
@@ -1255,7 +1257,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.10';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.11';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2169,7 +2171,7 @@ function errText(e){
 }
 function transcript(L,limit){return L.msgs.slice(-limit).map(m=>m.role==='t'?`${L.name||'Character'}: ${m.pt}`:`Learner: ${m.text}`).join('\n')}
 const PTPT='Use only European Portuguese as spoken in Portugal (PT-PT), never Brazilian forms: "estar a + infinitivo" (not gerund), "tu" between friends, polite service talk with "o senhor / a senhora" or the verb alone, PT vocabulary (pequeno-almoço, comboio, autocarro, telemóvel, casa de banho, sumo, fixe, bica, galão, frigorífico, ecrã). Sound like real people in Portugal, especially when ordering or asking for something: customers say "Queria…", "Era…, se faz favor", "Pode ser…?", "Podia…?" rather than a blunt "Quero…"; "se faz favor" is as common as "por favor"; staff say "Faça favor", "Diga", "Mais alguma coisa?".';
-const PTPT_FULL=PTPT+' '+PT_STYLE;
+const PTPT_FULL=PTPT+' '+PT_STYLE+' '+RU_STYLE;
 function tutorPrompt(L){
   const s=sitById(L.sit);const l=lv();
   const errs=topErrors(3).map(e=>`- ${e.rule}${e.wrong?` (e.g. "${e.wrong}" instead of "${e.right}")`:` (e.g. "${e.right}")`}`).join('\n');
@@ -2344,7 +2346,7 @@ Mistakes found (rule: wrong → right):
 ${fixes.join('\n')||'none'}
 Reply with only JSON:
 {"main":{"rule":"Russian rule name","wrong":"learner's wrong words","right":"correct words","explain":"two short simple sentences in Russian explaining the rule with a tip to remember it"} or null if there were no mistakes,
-"phrases":[{"pt":"a short useful PT-PT phrase for this situation, taken from or inspired by this lesson","ru":"Russian translation"}] (3 to 5 items, level ${lv().id}; ${PTPT}),
+"phrases":[{"pt":"a short useful PT-PT phrase for this situation, taken from or inspired by this lesson","ru":"Russian translation"}] (3 to 5 items, level ${lv().id}; ${PTPT} ${RU_STYLE}),
 "cheer":"one warm, specific sentence of encouragement in Russian about this lesson"}`;
   try{
     const r=await sample.json(prompt,{modelTier:'default',cache:false});
@@ -2935,6 +2937,7 @@ For "write" items: the learner wrote a short free text; judge it as a whole ("co
 For "choose" items the learner picked a wrong option: only explain why in "note".
 "fixed": the learner's answer corrected into correct PT-PT (for gaps: just the word(s) for the gap).
 "note": one or two short sentences in Russian explaining the mistake (the rule), empty when correct.
+${RU_STYLE}
 Also "rules": up to 4 recurring mistake types {"rule":"short Russian name of the rule, e.g. «Согласование рода», «Предлог em + o = no»","wrong":"learner's wrong fragment","right":"correct fragment","why":"short Russian explanation"}.
 Items:
 ${toAsk.map(x=>JSON.stringify({id:x.key,type:x.type,task:x.q,base_word:x.base||undefined,expected:x.expected||undefined,answer:x.answer})).join('\n')}
@@ -3156,6 +3159,7 @@ Extract every Portuguese word or phrase to practise (at most 60). For each one:
 - "note": a very short Russian note only if you corrected the spelling or replaced a Brazilian form (e.g. "исправлено: comboio вместо trem"), else empty.
 If a line is only in Russian, give its natural PT-PT translation in "pt". Skip dates, page numbers and anything that is not language material.
 Also suggest "title": a short Russian title for this lesson's topic (2-5 words) and "scene": one short Russian sentence describing an everyday situation in Portugal where these words are useful.
+${RU_STYLE}
 Reply with only JSON: {"title":"","scene":"","items":[{"pt":"","ru":"","note":""}]}`,{modelTier:'default',cache:false,images});
     const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.pt).slice(0,60).map(x=>({pt:String(x.pt).trim(),ru:String(x.ru||'').trim(),note:mixedScript(x.note)?'':String(x.note||'').trim(),on:true}));
     if(!items.length)throw{code:'empty_words'};
@@ -3310,6 +3314,7 @@ Selected words: "${sel.text}"
 The sentence they come from: "${sel.ctx}"
 Translate ONLY the selected words, not the whole sentence: the sentence is there only to pick the right meaning. Example: selected "Quer também" in "Quer também tomates?" → "хотите также". Keep the translation as short as the selection.
 Write Russian in Cyrillic letters only (Portuguese words may stay in Latin letters, in quotes). The note must be about the selected words only.
+${RU_STYLE}
 Reply with only JSON: {"ru":"Russian translation of the selected words only","base":"the dictionary form if the selection is a single inflected word (verb infinitive, masculine singular), else empty","note":"one short helpful note in Russian about the selected words (e.g. the tense or a PT-PT nuance), or empty","sentence_ru":"${whole?'empty':'Russian translation of the whole sentence'}"}`;
   const ask=async tier=>{const r=await sample.json(prompt,{modelTier:tier,cache:false});return {ru:String(r?.ru||'').trim(),base:String(r?.base||'').trim(),note:String(r?.note||'').trim(),sent:whole?'':String(r?.sentence_ru||'').trim()}};
   let tr=await ask('quick');
