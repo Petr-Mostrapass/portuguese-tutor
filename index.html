@@ -1257,7 +1257,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.11';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.12';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1736,7 +1736,8 @@ function importText(t){
   let d;try{d=JSON.parse(String(t).trim())}catch(e){$('#impSt').textContent='Это не похоже на сохранённый прогресс. Скопируйте текст целиком.';return}
   if(!d||d.app!=='ptTutor'||!d.profile){$('#impSt').textContent='Это не похоже на сохранённый прогресс репетитора.';return}
   S.profile={...d.profile,u:0};S.vocab=d.vocab&&Array.isArray(d.vocab.items)?{...d.vocab}:{items:[]};S.errors=d.errors&&d.errors.items?{...d.errors}:{items:{}};if(d.listen&&Array.isArray(d.listen.items))S.listen={...d.listen};if(d.lessons&&Array.isArray(d.lessons.items))S.lessons={...d.lessons};if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
-  for(const k of ['profile','vocab','errors','listen','lessons'])save(k);
+  if(d.tasks&&Array.isArray(d.tasks.items))S.tasks={...d.tasks};
+  for(const k of ['profile','vocab','errors','listen','lessons','tasks'])save(k);
   $('#impSt').textContent=`Готово: ${S.vocab.items.length} ${plural(S.vocab.items.length,['фраза','фразы','фраз'])}, ${Object.keys(S.errors.items).length} ${plural(Object.keys(S.errors.items).length,['правило','правила','правил'])} в ошибках.`;
   onb={level:S.profile.level||onb.level,goal:S.profile.goal||onb.goal,mic:S.profile.mic||onb.mic,dg:S.profile.dailyGoal||20};renderOnb();
   $('#impText').value='';setTimeout(()=>{$('#impBox').hidden=true;$('#onbHint').textContent='Прогресс перенесён. Проверьте уровень и цель и нажмите «'+$('#onbStart').textContent+'».'},1800);
@@ -2968,7 +2969,7 @@ function allChecked(t){return taskItems(t).every(x=>t.results?.[x.key])}
 async function checkTask(){
   const t=taskById(tk?.id);if(!t)return;
   clearTimeout(tkSaveT);
-  const res=t.results||{};const toAsk=[];
+  const res=t.results||{};const toAsk=[];const before=new Set(Object.keys(res).filter(k=>res[k].v!=='err'));
   for(const x of taskItems(t)){
     const raw=String(t.answers[x.key]??'').trim();
     if(res[x.key]?.v==='correct'||tk.pending?.has(x.key))continue;
@@ -2978,6 +2979,7 @@ async function checkTask(){
     toAsk.push(askItem(x,raw));
   }
   t.results=res;
+  const fresh=taskItems(t).filter(x=>res[x.key]&&!before.has(x.key)).length;if(fresh)addActivity(fresh);
   if(!toAsk.length){finishCheck(t,[]);return}
   tk.phase='checking';tk.err='';renderTasks();
   const sample=await getSample();
@@ -2992,6 +2994,7 @@ async function checkOne(key){
   const raw=String(t.answers[key]??'').trim();if(!raw)return;
   t.results=t.results||{};
   if(t.results[key]?.v==='correct')return;
+  if(!t.results[key]||t.results[key].v==='err')addActivity(1);
   const l=localCheck(x.p,x.it,raw);
   const done=()=>{save('tasks');if(allChecked(t)&&!t.checkedAt){finishCheck(t,[]);return}refreshItem(t,key);refreshHead(t)};
   if(l){t.results[key]={v:l.v,fixed:l.fixed,note:l.note};done();if(!l.ask)return}
@@ -3043,6 +3046,8 @@ function fcAuto(){
   const i=fc.i;
   fcTimer=setTimeout(()=>{if(cur==='cards'&&fc&&fc.i===i){fcSaid=i;speakId=null;say(fcSpeakText(fc.items[i].pt),readerVoice())}},fcDelay()*1000+300);
 }
+// Each card turned over for the first time in a session counts towards the daily goal and the streak.
+function fcCount(){if(!fc||!fc.flip)return;fc.seen=fc.seen||new Set();const k=fc.items[fc.i]?.pt;if(k&&!fc.seen.has(k)){fc.seen.add(k);addActivity(1)}}
 function openCards(id){
   const ls=lessonById(id);if(!ls)return;
   const items=lessonDrillItems(ls);if(!items.length)return;
@@ -3061,7 +3066,7 @@ function renderCards(){
 }
 $('#fcBox').addEventListener('click',e=>{
   if(!fc)return;
-  if(e.target.closest('#fcCard')){fc.flip=!fc.flip;renderCards();return}
+  if(e.target.closest('#fcCard')){fc.flip=!fc.flip;fcCount();renderCards();return}
   if(e.target.closest('#fcSay')){clearTimeout(fcTimer);fcSaid=fc.i;speakId=null;say(fcSpeakText(fc.items[fc.i].pt),readerVoice());return}
   const fd=e.target.closest('[data-fcd]');if(fd){S.profile.fcDelay=+fd.dataset.fcd;save('profile');if(!S.profile.fcDelay)clearTimeout(fcTimer);else fcSaid=-1;renderCards();return}
   if(e.target.closest('#fcPrev')){fc.i=Math.max(0,fc.i-1);fc.flip=false;renderCards();return}
@@ -3069,7 +3074,7 @@ $('#fcBox').addEventListener('click',e=>{
   if(e.target.closest('#fcShuffle')){fc.items.sort(()=>Math.random()-.5);fc.i=0;fc.flip=false;fcSaid=-1;renderCards();return}
   if(e.target.closest('#fcCheck')){startLessonDrill(fc.id);return}
 });
-$('#fcBox').addEventListener('keydown',e=>{if(fc&&e.target.id==='fcCard'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fc.flip=!fc.flip;renderCards();$('#fcCard').focus()}});
+$('#fcBox').addEventListener('keydown',e=>{if(fc&&e.target.id==='fcCard'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fc.flip=!fc.flip;fcCount();renderCards();$('#fcCard').focus()}});
 document.addEventListener('keydown',e=>{if(cur!=='cards'||!fc||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')$('#fcNext')?.click();else if(e.key==='ArrowLeft')$('#fcPrev')?.click()});
 $('#fcBack').addEventListener('click',()=>{clearTimeout(fcTimer);openLessonPage(fc?.id)});
 
