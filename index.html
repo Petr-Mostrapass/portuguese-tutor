@@ -918,8 +918,10 @@ general:[
   ['Pois é.','Вот именно. / Ну да.'],
   ['Já está!','Готово!'],
   ['Até já! / Até logo! / Até amanhã!','До скорого! / Пока! / До завтра!'],
-  ['Obrigado (мужчина) / Obrigada (женщина)','Спасибо — по роду говорящего'],
-  ['De nada. / Não tem de quê.','Не за что.']
+  ['Obrigado!','Спасибо! (говорит мужчина)'],
+  ['Obrigada!','Спасибо! (говорит женщина)'],
+  ['De nada.','Не за что.'],
+  ['Não tem de quê.','Не за что. (вежливо)']
 ],
 cafe:[
   ['Bom dia! Queria uma bica, se faz favor.','Доброе утро! Мне эспрессо, пожалуйста.'],
@@ -944,7 +946,8 @@ market:[
   ['Pode pôr num saco?','Можете положить в пакет?']
 ],
 supermercado:[
-  ['Tem cartão Continente? / Tem cartão Poupa Mais?','У вас есть карта магазина?'],
+  ['Tem cartão Continente?','У вас есть карта Continente?'],
+  ['Tem cartão Poupa Mais?','У вас есть карта Poupa Mais (Pingo Doce)?'],
   ['Quer fatura com contribuinte?','Чек с вашим налоговым номером (NIF)?'],
   ['Sim, se faz favor. O meu contribuinte é…','Да, пожалуйста. Мой номер…'],
   ['Precisa de saco? — Não, obrigado, trouxe.','Нужен пакет? — Нет, спасибо, у меня с собой.'],
@@ -971,7 +974,8 @@ restaurant:[
   ['Para beber? — Um copo de vinho da casa.','Пить? — Бокал домашнего вина.'],
   ['Água fresca ou natural?','Воду холодную или комнатной температуры?'],
   ['Isto do couvert é pago?','Эта закуска на столе платная?'],
-  ['A conta, se faz favor. / Pode trazer a conta?','Счёт, пожалуйста.'],
+  ['A conta, se faz favor.','Счёт, пожалуйста.'],
+  ['Pode trazer a conta?','Можете принести счёт?'],
   ['Estava tudo ótimo, obrigado.','Всё было отлично, спасибо.']
 ],
 interview:[
@@ -1079,7 +1083,7 @@ const PHRASE_LESSONS=[
 ];
 Object.assign(PB,{
 f_daily:[
-  ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро / Добрый день (примерно после 13 ч) / Добрый вечер. Bom dia говорят и при прощании'],
+  ['Bom dia! / Boa tarde! / Boa noite!','Доброе утро (говорят и при прощании) / Добрый день (примерно после 13 ч) / Добрый вечер'],
   ['Desculpe!','Извините! В быстрой речи звучит почти как «шкуп»'],
   ['Com licença.','Позвольте пройти. / С вашего позволения.'],
   ['Queria isto, se faz favor.','Мне вот это, пожалуйста. (можно просто показать пальцем)'],
@@ -1117,8 +1121,10 @@ f_greet:[
   ['Boa sorte! — Igualmente!','Удачи! — И вам того же!']
 ],
 f_polite:[
-  ['Se faz favor. / Por favor.','Пожалуйста (обе формы одинаково правильны)'],
-  ['Obrigado! / Obrigada!','Спасибо! — по роду того, кто говорит'],
+  ['Se faz favor.','Пожалуйста. (очень по-португальски)'],
+  ['Por favor.','Пожалуйста.'],
+  ['Obrigado!','Спасибо! (говорит мужчина)'],
+  ['Obrigada!','Спасибо! (говорит женщина)'],
   ['Muito obrigado por tudo!','Большое спасибо за всё! (говорит мужчина)'],
   ['Obrigada pela ajuda.','Спасибо за помощь. (говорит женщина)'],
   ['De nada.','Не за что.'],
@@ -1141,7 +1147,8 @@ f_agree:[
   ['Combinado!','Договорились!'],
   ['Então, pronto!','Ну всё, решено!'],
   ['Está bem. / Pode ser.','Хорошо. / Можно.'],
-  ['Talvez. / Se calhar.','Может быть. («se calhar» — очень португальское)'],
+  ['Talvez.','Может быть.'],
+  ['Se calhar.','Пожалуй, наверное. (очень разговорное)'],
   ['Provavelmente.','Вероятно.'],
   ['Quem sabe?','Кто знает?'],
   ['Não importa.','Неважно.'],
@@ -1183,6 +1190,13 @@ f_slang:[
   ['Desenrasca-te!','Выкручивайся! («desenrascar» — фирменное португальское умение)']
 ]});
 PT_AVOID.push(['Não entendi','Não percebi'],['Tudo bom? / E aí?','Tudo bem? / Então?'],['Tá bom / Beleza','Está bem / Combinado'],['Valeu!','Obrigado!'],['Nossa!','Ena! / A sério?'],['Imagina! (в ответ на спасибо)','De nada / Ora essa!'],['Até a vista','Até à vista'],['Há chuva','Está a chover'],['Como você diz?','Como disse?'],['Mano / Cara (обращение)','Pá / Meu (очень неформально)'],['Muito (в значении «очень много»)','Bué (разг.)']);
+// One phrase per entry: 'A. / B.' paired with 'А. / Б.' becomes two entries. Russian synonyms of one phrase stay together.
+function splitPair(pt,ru){
+  const P=String(pt).split(/\s+\/\s+/),R=String(ru||'').split(/\s+\/\s+/);
+  if(P.length>1&&P.length===R.length)return P.map((x,i)=>[x.trim(),R[i].trim()]);
+  return [[pt,P.length===1&&R.length>1?R.join('; '):ru]];
+}
+for(const k of Object.keys(PB))PB[k]=PB[k].flatMap(([pt,ru])=>splitPair(pt,ru));
 function phrasesFor(sitId){return [...(PB[sitId]||[]),...PB.general]}
 // Russian side of every translation: natural Russian, no made-up transliterations of Portuguese words.
 const RU_STYLE=`Russian translations and explanations: write natural Russian. Never transliterate Portuguese words into Cyrillic (no «галау», «бика», «паштел»): translate the meaning, and for food, drinks and things with no Russian equivalent describe them in Russian and add the Portuguese word in brackets, e.g. galão → «латте в стакане (galão)», bica → «эспрессо», meia de leite → «кофе с молоком», pastel de nata → «пирожное с заварным кремом (pastel de nata)», tosta mista → «горячий бутерброд с ветчиной и сыром», bifana → «булочка со свининой (bifana)», multibanco → «банкомат» or «платёжный терминал», pastelaria → «кондитерская-кафе». Keep Portuguese names of people and places as they are, in Latin letters.`;
@@ -1257,7 +1271,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.14';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.15';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1442,9 +1456,16 @@ function lsSet(k,v){lsRawSet(kName(k),v)}
 let REG=lsRaw('profiles');
 const S={};
 function loadLocal(){S.profile=lsGet('profile');S.lesson=lsGet('lesson')||{lesson:null};S.vocab=lsGet('vocab')||{items:[]};S.errors=lsGet('errors')||{items:{}};S.listen=lsGet('listen')||{items:[]};S.lessons=lsGet('lessons')||{items:[]};S.tasks=lsGet('tasks')||{items:[]};fixShapes()}
+// Saved words like 'o frio / a neve' — 'холод / снег' become separate entries (one word or phrase per card).
+function splitVocab(){
+  let ch=false;
+  const out=S.vocab.items.flatMap(v=>{const sp=splitPair(v.pt,v.ru);if(sp.length<2)return [v];ch=true;return sp.map(([pt,ru],i)=>i?{...v,id:uid(),pt,ru}:{...v,pt,ru})});
+  if(ch){const seen=new Set();S.vocab.items=out.filter(v=>{const k=v.pt.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});setTimeout(()=>save('vocab'),0)}
+}
 function fixShapes(){
   if(!S.lesson)S.lesson={lesson:null};
   if(!S.vocab||!Array.isArray(S.vocab.items))S.vocab={...(S.vocab||{}),items:[]};
+  splitVocab();
   if(!S.errors||!S.errors.items||typeof S.errors.items!=='object')S.errors={...(S.errors||{}),items:{}};
   if(!S.listen||!Array.isArray(S.listen.items))S.listen={...(S.listen||{}),items:[]};
   if(!S.lessons||!Array.isArray(S.lessons.items))S.lessons={...(S.lessons||{}),items:[]};
@@ -2129,7 +2150,7 @@ $('#convIn').addEventListener('click',e=>{
 function addVocab(pt,ru){
   pt=String(pt||'').trim();if(!pt)return false;
   if(S.vocab.items.some(v=>v.pt.toLowerCase()===pt.toLowerCase()))return false;
-  S.vocab.items.push({id:uid(),pt,ru:String(ru||'').trim(),added:Date.now(),box:0,due:today()});save('vocab');return true;
+  S.vocab.items.push({id:uid(),pt,ru:String(ru||'').trim(),added:Date.now(),box:0,due:today()});splitVocab();save('vocab');return true;
 }
 
 /* mic + text input */
@@ -2715,7 +2736,7 @@ $('#ldBox').addEventListener('click',e=>{
 function lessonDrillItems(ls){
   const w=lessonWords(ls.id);
   if(w.length)return w.map(v=>({ru:v.ru||'(без перевода)',pt:v.pt,vid:v.id}));
-  return (PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>({ru,pt:pt.replace(/\s*\(.*?\)\s*/g,' ').split(' / ')[0].trim()}));
+  return (PB[ls.kind==='phrases'?ls.id:ls.sit]||[]).map(([pt,ru])=>({ru,pt:pt.replace(/\s*\(.*?\)\s*/g,' ').trim()}));
 }
 function startLessonDrill(id){
   const ls=lessonById(id);if(!ls)return;
@@ -3181,6 +3202,7 @@ async function processUpload(){
     const r=await sample.json(`A Russian-speaking learner of European Portuguese (Portugal, PT-PT) wrote down words and phrases during a lesson with a teacher${images?' (see the photo(s) of their notes or the board)':''} and wants to practise them.
 ${up.text.trim()?`Their notes:\n"""\n${up.text.trim().slice(0,6000)}\n"""`:''}
 Extract every Portuguese word or phrase to practise (at most 60). For each one:
+- One word or phrase per item: if a line holds two words (e.g. "o frio / a neve"), make two items.
 - "pt": the Portuguese word or phrase with correct PT-PT spelling and accents (fix typos; nouns with their article, e.g. "a fatura"; verbs in the infinitive unless a phrase was given);
 - "ru": the learner's own Russian translation if given, otherwise a short natural Russian translation;
 - "note": a very short Russian note only if you corrected the spelling or replaced a Brazilian form (e.g. "исправлено: comboio вместо trem"), else empty.
@@ -3201,7 +3223,7 @@ function saveUpload(){
   for(const x of up.items){
     if(!x.on||!x.pt.trim())continue;
     const pt=x.pt.trim();let v=S.vocab.items.find(y=>y.pt.toLowerCase()===pt.toLowerCase());
-    if(!v){S.vocab.items.push({id:uid(),pt,ru:x.ru.trim(),added:Date.now(),box:0,due:today(),lesson:dest});added++}
+    if(!v){S.vocab.items.push({id:uid(),pt,ru:x.ru.trim(),added:Date.now(),box:0,due:today(),lesson:dest});added++;splitVocab()}
     else if(!v.lesson||v.lesson!==dest){v.lesson=dest;if(!v.ru&&x.ru)v.ru=x.ru.trim();added++}
   }
   save('vocab');closeUpload();openLessonPage(dest);
