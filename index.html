@@ -1271,7 +1271,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.15';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.16';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2420,7 +2420,7 @@ async function startErrDrill(er){
   const l=lv();
   try{
     const r=await sample.json(`Create 5 short practice sentences for a Russian speaker learning European Portuguese (PT-PT), level ${l.id} (${l.en}), to practise this weak point: «${er.rule}»${er.wrong||er.right?` (typical mistake: "${er.wrong}" instead of "${er.right}")`:''}${er.why?`. Rule: ${er.why}`:''}.
-Each item: a Russian sentence to translate, and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. ${PTPT_FULL}
+Each item: a Russian sentence to translate, and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. Make every Russian sentence unambiguous for the translation: when the Portuguese depends on who is spoken to or who speaks, say it in brackets at the end in Russian, e.g. «(к мужчине, вежливо)», «(к женщине, на «вы»)», «(к другу, на «ты»)», «(говорит женщина)». Russian «Вы» alone does not tell the gender: add the bracket whenever the answer uses o senhor / a senhora or a gendered form. ${PTPT_FULL}
 Reply with only JSON: {"items":[{"ru":"","pt":""}]}`,{modelTier:'default',cache:false});
     const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.ru&&x.pt).slice(0,5).map(x=>({ru:String(x.ru),pt:String(x.pt)}));
     if(!items.length)throw{code:'invalid_json'};
@@ -2498,7 +2498,7 @@ async function drillCheck(){
     const sample=await getSample();
     try{
       if(!sample)throw{code:'no_sample'};
-      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. A blunt "Quero…" where Portuguese would say "Queria…" is still correct: mention the politer form in the note. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
+      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Judge only against what the Russian sentence actually says: if it does not state who is spoken to (gender, «ты»/«вы»), any fitting form is correct (e.g. \"Fala português?\" without \"o senhor\" is fully correct for «Вы говорите по-португальски?»); never mark such a choice as a mistake, at most mention the other option in the note. A blunt "Quero…" where Portuguese would say "Queria…" is still correct: mention the politer form in the note. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
       const v=['correct','close','wrong'].includes(j?.verdict)?j.verdict:'wrong';
       res={v,note:String(j?.note||''),fixed:String(j?.fixed||'')};
     }catch(e){
@@ -2792,7 +2792,7 @@ Reply with only JSON: {"title":"","hint":[{"pt":"","ru":""}],"notes":[""],"parts
 :`Write the SECOND half of the worksheet:
 - "hint": 4-10 extra vocabulary entries {"pt","ru"} the learner may need for this half and that are not obvious.
 - "parts", in this order:
-  1. {"type":"translate","title":"short Russian title","items":[6 × {"ru":"short Russian everyday sentence","a":["natural PT-PT translation","another correct variant"]}]} — built from the lesson words.
+  1. {"type":"translate","title":"short Russian title","items":[6 × {"ru":"short Russian everyday sentence","a":["natural PT-PT translation","another correct variant"]}]} — built from the lesson words. When the Portuguese depends on who is spoken to or who speaks, add it in brackets in Russian, e.g. «(к мужчине, вежливо)», «(к другу, на «ты»)», «(говорит женщина)».
   2. {"type":"write","title":"...","items":[1 × {"q":"task in Russian: write 4-6 sentences about ... (personal, related to the topic)","start":"a possible first sentence in Portuguese"}]}.
 Reply with only JSON: {"hint":[{"pt":"","ru":""}],"parts":[{"type":"","title":"","items":[]}]}`}
 Keep sentences short and natural for the level; only PT-PT spelling and vocabulary; one clearly correct answer per gap; "a" lists every acceptable answer. Keep the JSON compact: no extra fields, no comments.`;
@@ -2976,7 +2976,7 @@ function localCheck(p,it,raw){
 async function askCheck(sample,t,toAsk){
   return await sample.json(`You check a written worksheet of a Russian-speaking learner of European Portuguese (PT-PT), level ${lv().id}. Worksheet: "${t.title}".
 For each item decide: "correct" (fully correct natural PT-PT; another correct wording than the expected one also counts), "close" (only a small slip: one missing or wrong accent mark, a typo, a missing article) or "wrong".
-Ignore capital letters and final punctuation. Brazilian-only words or grammar (gerund instead of "estar a", "você" in informal talk, trem, ônibus…) are a mistake.
+Ignore capital letters and final punctuation. Judge translations only against what the Russian actually says: if it does not state who is spoken to (gender, «ты»/«вы»), any fitting form is correct; an omitted subject pronoun (Fala português? for «Вы говорите…?») is correct. Brazilian-only words or grammar (gerund instead of "estar a", "você" in informal talk, trem, ônibus…) are a mistake.
 For "write" items: the learner wrote a short free text; judge it as a whole ("correct" if there are no real mistakes), put the fully corrected text in "fixed" (keep their ideas and wording where correct) and list the corrections briefly in "note".
 For "choose" items the learner picked a wrong option: only explain why in "note".
 "fixed": the learner's answer corrected into correct PT-PT (for gaps: just the word(s) for the gap).
