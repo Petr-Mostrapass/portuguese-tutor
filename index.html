@@ -1271,7 +1271,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.16';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.17';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2420,7 +2420,7 @@ async function startErrDrill(er){
   const l=lv();
   try{
     const r=await sample.json(`Create 5 short practice sentences for a Russian speaker learning European Portuguese (PT-PT), level ${l.id} (${l.en}), to practise this weak point: «${er.rule}»${er.wrong||er.right?` (typical mistake: "${er.wrong}" instead of "${er.right}")`:''}${er.why?`. Rule: ${er.why}`:''}.
-Each item: a Russian sentence to translate, and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. Make every Russian sentence unambiguous for the translation: when the Portuguese depends on who is spoken to or who speaks, say it in brackets at the end in Russian, e.g. «(к мужчине, вежливо)», «(к женщине, на «вы»)», «(к другу, на «ты»)», «(говорит женщина)». Russian «Вы» alone does not tell the gender: add the bracket whenever the answer uses o senhor / a senhora or a gendered form. ${PTPT_FULL}
+Each item: ONE Russian sentence to translate (no mini-dialogues with dashes, no question-and-answer pairs), and its natural PT-PT translation that requires exactly this structure. Everyday situations in Portugal, short sentences. Make every Russian sentence unambiguous for the translation: when the Portuguese depends on who is spoken to or who speaks, say it in brackets at the end in Russian, e.g. «(к мужчине, вежливо)», «(к женщине, на «вы»)», «(к другу, на «ты»)», «(говорит женщина)». Russian «Вы» alone does not tell the gender: add the bracket whenever the answer uses o senhor / a senhora or a gendered form. ${PTPT_FULL}
 Reply with only JSON: {"items":[{"ru":"","pt":""}]}`,{modelTier:'default',cache:false});
     const items=(Array.isArray(r?.items)?r.items:[]).filter(x=>x&&x.ru&&x.pt).slice(0,5).map(x=>({ru:String(x.ru),pt:String(x.pt)}));
     if(!items.length)throw{code:'invalid_json'};
@@ -2454,7 +2454,7 @@ function renderDrill(){
   }
   const it=d.items[d.i];
   const r=d.res[d.i];
-  box.innerHTML=`<div class="dcard"><p class="lab">${d.kind==='grammar'?`Вопрос ${d.i+1} из ${d.items.length} · напишите форму глагола`:`Фраза ${d.i+1} из ${d.items.length} · скажите по-португальски`}</p><div class="ask">${esc(it.ru)}${it.sub?`<div class="muted" style="font-size:16px;font-weight:400;margin-top:4px">${esc(it.sub)}</div>`:''}</div>
+  box.innerHTML=`<div class="dcard"><p class="lab">${d.kind==='grammar'?`Вопрос ${d.i+1} из ${d.items.length} · напишите форму глагола`:`Фраза ${d.i+1} из ${d.items.length} · ${/(^|[?!.…]\s)[—–]\s/.test(it.ru)?'переведите обе реплики на португальский':'переведите на португальский'}`}</p><div class="ask">${esc(it.ru)}${it.sub?`<div class="muted" style="font-size:16px;font-weight:400;margin-top:4px">${esc(it.sub)}</div>`:''}</div>
   <form class="drow" id="drillForm" autocomplete="off"><button type="button" class="dmic" id="drillMic" aria-label="Сказать голосом">${ICON.mic}</button><input id="drillIn" placeholder="Скажите или напишите" aria-label="Ваш ответ" ${d.phase!=='ask'?'disabled':''} value="${r&&d.phase!=='ask'?esc(r.ans):''}"><button type="submit" class="btn" ${d.phase!=='ask'?'disabled':''}>Проверить</button></form>
   <div id="drillNote" class="muted" style="font-size:14px;margin-top:6px;min-height:20px"></div>
   ${d.phase==='checking'?`<div class="dres muted" style="display:flex;gap:10px;align-items:center;background:var(--surf2)"><span class="dots"><i></i><i></i><i></i></span>Проверяю…</div>`:''}
@@ -2498,7 +2498,7 @@ async function drillCheck(){
     const sample=await getSample();
     try{
       if(!sample)throw{code:'no_sample'};
-      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to say in Portuguese: "${it.ru}". A model answer: "${it.pt}". They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Judge only against what the Russian sentence actually says: if it does not state who is spoken to (gender, «ты»/«вы»), any fitting form is correct (e.g. \"Fala português?\" without \"o senhor\" is fully correct for «Вы говорите по-португальски?»); never mark such a choice as a mistake, at most mention the other option in the note. A blunt "Quero…" where Portuguese would say "Queria…" is still correct: mention the politer form in the note. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
+      const j=await sample.json(`A Russian speaker learning European Portuguese (PT-PT) was asked to translate into Portuguese the whole Russian text: "${it.ru}". A model answer: "${it.pt}". It is a translation task, not a conversation: the learner must translate everything (if the text is a mini-dialogue «— … — …», both lines), never answer it. They said: "${ans}" (from speech recognition or typing: ignore punctuation, capital letters and missing accent marks). It may come from speech recognition, which writes numbers and units as digits and abbreviations (\"1 kg\" for \"um quilo\", \"2 €\" for \"dois euros\", \"10h\" for \"dez horas\"): treat them as the spoken words and never count that as a mistake or mention it. Accept any natural, correct PT-PT way to say it; Brazilian-only forms count as a mistake. Judge only against what the Russian sentence actually says: if it does not state who is spoken to (gender, «ты»/«вы»), any fitting form is correct (e.g. \"Fala português?\" without \"o senhor\" is fully correct for «Вы говорите по-португальски?»); never mark such a choice as a mistake, at most mention the other option in the note. A blunt "Quero…" where Portuguese would say "Queria…" is still correct: mention the politer form in the note. Reply with only JSON: {"verdict":"correct"|"close"|"wrong","note":"one short sentence in Russian: what exactly was wrong, or brief praise","fixed":"the learner's answer corrected into natural PT-PT, always a full translation of the whole Russian text (or the model answer if theirs was far off)"}`,{modelTier:'quick',cache:false});
       const v=['correct','close','wrong'].includes(j?.verdict)?j.verdict:'wrong';
       res={v,note:String(j?.note||''),fixed:String(j?.fixed||'')};
     }catch(e){
