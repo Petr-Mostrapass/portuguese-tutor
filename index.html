@@ -200,7 +200,10 @@
     app:{dock:{setIcon:async(png)=>{let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=png;return{written:false}}}}
   }:null;
 
-  const caps={sample,tts,dictation:dict,desktop,db:null,user:null};
+  /* ---- File downloads ---- */
+  const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{saved:true}}};
+
+  const caps={sample,tts,dictation:dict,desktop,downloads,db:null,user:null};
   window.claude={use:async name=>caps[name]??null};
   window.__sa={cfg,MODELS,callApi,tts,dict};
 })();
@@ -1252,7 +1255,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.8';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.9';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -1715,9 +1718,15 @@ $('#expBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(exportJson());$('#expSt').textContent='Скопировано. Откройте отдельную программу → «Перенести прогресс» и вставьте.'}
   catch(e){$('#impBox').hidden=false;$('#impText').value=exportJson();$('#impText').select();$('#expSt').textContent='Не удалось скопировать автоматически — текст выделен ниже, скопируйте его сами (Ctrl+C).'}
 });
-$('#expFile').addEventListener('click',()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJson()],{type:'application/json'}));a.download='portuguese-tutor-progress-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-  $('#expSt').textContent='Файл сохранён в «Загрузки».';
+// Save a generated file: the artifact 'downloads' capability when present, else a plain blob link.
+async function saveFile(filename,text,mime){
+  const C=window.claude;let dl=null;try{dl=C?await C.use('downloads'):null}catch(e){}
+  if(dl){await dl.save({filename,data:new Blob([text],{type:mime})});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+$('#expFile').addEventListener('click',async()=>{
+  try{await saveFile('portuguese-tutor-progress-'+today()+'.json',exportJson(),'application/json');$('#expSt').textContent='Файл сохранён в «Загрузки».'}
+  catch(e){$('#expSt').textContent='Файл не сохранён. Можно скопировать прогресс кнопкой выше.'}
 });
 const openImp=()=>{$('#impBox').hidden=false;$('#impText').value='';$('#impSt').textContent='';$('#impText').focus()};
 $('#impOpen').addEventListener('click',openImp);$('#impOpen2').addEventListener('click',openImp);
@@ -2829,12 +2838,47 @@ function renderTasks(){
   <div class="dact" style="justify-content:center;margin-top:18px">
     ${tk.phase==='checking'?'<span class="muted"><span class="dots"><i></i><i></i><i></i></span> Проверяю…</span>'
       :`<button type="button" class="btn" id="tkCheck" ${answered?'':'disabled'}>${ICON.check}${t.checkedAt?'Проверить снова':'Проверить'}</button>
+        <button type="button" class="btn line" id="tkTxt">Скачать .txt</button>
+        <button type="button" class="btn line" id="tkCopy">Копировать</button>
         <button type="button" class="btn line" id="tkList">Все задания</button>
         ${t.checkedAt?'<button type="button" class="btn line" id="tkNew">Новое задание</button>':''}`}
   </div>
+  <p class="muted" id="tkExpSt" style="text-align:center;font-size:14px;min-height:1em">${tk.expMsg?esc(tk.expMsg):''}</p>
   ${t.checkedAt&&st.ok<st.n?'<p class="muted" style="text-align:center;font-size:14px">Исправьте ответы с ошибками прямо в полях и нажмите «Проверить снова».</p>':''}`;
 }
 let tkSaveT=null,tkFocus=null;
+// Plain-text export for the teacher: tasks and the learner's answers only (no hint block, no translations, no check results).
+function taskText(t){
+  const ls=lessonById(t.lesson);const L='ABCDEFGH';const name=(S.profile?.name||'').trim();
+  const out=[];const line='='.repeat(60);
+  out.push(`ЗАДАНИЕ ${t.num||''} · ${t.title}`.trim());
+  if(ls)out.push('Урок: '+ls.title);
+  out.push((name?'Ученик: '+name+' · ':'')+'Дата: '+new Date().toLocaleDateString('ru-RU'));
+  out.push(line);
+  out.push('Мои ответы: в пропусках — в квадратных скобках [ ], в переводах и текстах — после «>> Мой ответ:».');
+  out.push('Пустые скобки [ ... ] — ответа нет.');
+  t.parts.forEach((p,pi)=>{
+    out.push('','',`ЧАСТЬ ${L[pi]}. ${p.title}`,`(${PART_RU[p.type]})`,'-'.repeat(40));
+    if(p.bank.length)out.push('Слова: '+p.bank.join(' · '),'');
+    p.items.forEach((it,ii)=>{
+      const raw=String(t.answers[pi+'.'+ii]??'').trim();const n=String(ii+1).padStart(2,' ')+'. ';
+      if(p.type==='bank'||p.type==='form'){
+        const box=`[ ${raw||'...'} ]`;const q=it.q.includes('___')?it.q.replace(/_{2,}/,box):it.q+' '+box;
+        out.push(n+q+(it.base?`   (${it.base})`:''));
+      }else if(p.type==='choose'){
+        const pick=raw!==''?it.options[+raw]:'';
+        out.push(n+(it.q.includes('___')?it.q.replace(/_{2,}/,`[ ${pick||'...'} ]`):it.q+` [ ${pick||'...'} ]`)+`   (${it.options.join(' / ')})`);
+      }else if(p.type==='translate'){
+        out.push(n+it.ru,'    >> Мой ответ: '+(raw||'—'));
+      }else{
+        out.push(n+it.q,'    >> Мой ответ:',...(raw?raw.split(/\r?\n/).map(x=>'    '+x):['    —']));
+      }
+    });
+  });
+  out.push('');
+  return out.join('\r\n');
+}
+function taskFileName(t){return (`Задание ${t.num||''} ${t.title}`).replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.txt'}
 function tkSaveSoon(){clearTimeout(tkSaveT);tkSaveT=setTimeout(()=>save('tasks'),600)}
 $('#tkBox').addEventListener('input',e=>{
   const k=e.target.dataset?.tk;if(!k||!tk)return;const t=taskById(tk.id);if(!t)return;
@@ -2852,6 +2896,8 @@ $('#tkBox').addEventListener('click',e=>{
   const op=e.target.closest('[data-topen]');if(op){tk.id=op.dataset.topen;tk.phase='work';tk.err='';renderTasks();$('#v-tasks').scrollTop=0;return}
   if(e.target.closest('#tkNew')||e.target.closest('#tkRetryGen')){genTask(tk.lid);return}
   if(e.target.closest('#tkRetryChk')){checkTask();return}
+  if(e.target.closest('#tkTxt')){const t=taskById(tk.id);if(!t)return;save('tasks');saveFile(taskFileName(t),'\ufeff'+taskText(t),'text/plain;charset=utf-8').then(()=>{$('#tkExpSt').textContent='Файл сохранён в «Загрузки» — его можно отправить учителю.'},()=>{$('#tkExpSt').textContent='Файл не сохранён. Можно нажать «Копировать» и вставить текст в письмо.'});return}
+  if(e.target.closest('#tkCopy')){const t=taskById(tk.id);if(!t)return;navigator.clipboard.writeText(taskText(t)).then(()=>{$('#tkExpSt').textContent='Задание с ответами скопировано — вставьте его в письмо или мессенджер.'},()=>{$('#tkExpSt').textContent='Не удалось скопировать. Используйте «Скачать .txt».'});return}
   if(e.target.closest('#tkList')){tk.phase='list';tk.err='';renderTasks();return}
   if(e.target.closest('#tkCheck')){checkTask();return}
 });
