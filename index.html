@@ -1257,7 +1257,7 @@ const ALL_VERBS=[...Object.keys(IRREG),...REGULAR.map(v=>v[0])];
 
 {
 const SA=!!window.__standalone;
-const APP_VERSION='3.13';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
+const APP_VERSION='3.14';const BUILD_DATE='2026-12-17';const SAX=window.__sa||null;
 /* ---------- Data ---------- */
 const LEVELS=[
   {id:'A1',ru:'Начинаю с нуля',en:'absolute beginner: very simple words, present tense, sentences of 4-8 words'},
@@ -2427,7 +2427,7 @@ function renderDrill(){
     const fv=r=>r.first||r.v;
     const ok=d.res.filter(r=>fv(r)==='correct').length,close=d.res.filter(r=>fv(r)==='close').length;
     box.innerHTML=`<div class="dcard dend"><h1>${ok===d.items.length?'Безупречно!':ok+close>=d.items.length*0.6?'Хороший результат!':'Есть над чем поработать'}</h1><p class="muted" style="margin:0">С первой попытки правильно ${ok} из ${d.items.length}${close?`, почти правильно ${close}`:''}.${d.kind==='review'?' Фразы, которые не получились, вернутся раньше.':''}</p>
-    <div class="dlist">${d.res.map((r,i)=>`<div><span class="v" style="color:${fv(r)==='correct'?'var(--good)':fv(r)==='close'?'#b98900':'var(--bad)'}">${fv(r)==='correct'?'✓':fv(r)==='close'?'≈':'✗'}</span><span><b lang="pt-PT">${esc(d.items[i].pt)}</b><br><span class="muted">${esc(d.items[i].ru)}${r.first&&r.first!=='correct'&&r.v==='correct'?' · со второй попытки получилось':''}</span></span></div>`).join('')}</div>
+    <div class="dlist">${d.res.map((r,i)=>`<div><span class="v" style="color:${fv(r)==='correct'?'var(--good)':fv(r)==='close'?'#b98900':fv(r)==='pass'?'var(--mut)':'var(--bad)'}">${fv(r)==='correct'?'✓':fv(r)==='close'?'≈':fv(r)==='pass'?'–':'✗'}</span><span><b lang="pt-PT">${esc(d.items[i].pt)}</b><br><span class="muted">${esc(d.items[i].ru)}${fv(r)==='pass'?' · пропущено':''}${r.first&&r.first!=='correct'&&r.v==='correct'?' · со второй попытки получилось':''}</span></span></div>`).join('')}</div>
     <div class="dact">${d.kind==='error'?'<button type="button" class="btn" id="drillAgain">Ещё 5 фраз</button>':d.kind==='grammar'?'<button type="button" class="btn" id="drillAgain">Ещё 10 вопросов</button>':''}<button type="button" class="btn ${d.kind==='error'||d.kind==='grammar'?'ghost':''}" id="drillHome">${d.back?(d.back==='#grammar'?'К грамматике':'К уроку'):'На главную'}</button></div></div>`;
     return;
   }
@@ -2438,7 +2438,7 @@ function renderDrill(){
   <div id="drillNote" class="muted" style="font-size:14px;margin-top:6px;min-height:20px"></div>
   ${d.phase==='checking'?`<div class="dres muted" style="display:flex;gap:10px;align-items:center;background:var(--surf2)"><span class="dots"><i></i><i></i><i></i></span>Проверяю…</div>`:''}
   ${d.phase==='shown'&&r?`<div class="dres ${r.v}"><b>${r.v==='correct'?'Правильно!':r.v==='close'?'Почти правильно':r.v==='skip'?'Правильный ответ':'Не совсем'}</b>${r.note?`<div>${esc(r.note)}</div>`:''}<div class="ans" lang="pt-PT">${esc(r.fixed||it.pt)}</div>${r.fixed&&norm(r.fixed)!==norm(it.pt)?`<div class="muted" style="font-size:14px">Вариант из урока: <span lang="pt-PT">${esc(it.pt)}</span></div>`:''}<div class="tools" style="display:flex;gap:6px;margin-top:8px"><button type="button" class="chipbtn vo" data-say="${esc(r.fixed||it.pt)}">${ICON.play}Послушать</button></div></div>`:''}
-  <div class="dact">${d.phase==='ask'?'<button type="button" class="btn ghost" id="drillSkip">Не помню — показать</button>':''}${d.phase==='shown'&&r&&r.v!=='correct'?`<button type="button" class="btn ghost" id="drillRetryItem">${ico('echo')}Попробовать ещё раз</button>`:''}${d.phase==='shown'?`<button type="button" class="btn" id="drillNext">${d.i+1<d.items.length?'Дальше':'Готово'}</button>`:''}</div>
+  <div class="dact">${d.phase==='ask'?'<button type="button" class="btn ghost" id="drillSkip">Не помню — показать</button><button type="button" class="btn ghost" id="drillPass">Пропустить</button>':''}${d.phase==='shown'&&r&&r.v!=='correct'?`<button type="button" class="btn ghost" id="drillRetryItem">${ico('echo')}Попробовать ещё раз</button>`:''}${d.phase==='shown'?`<button type="button" class="btn" id="drillNext">${d.i+1<d.items.length?'Дальше':'Готово'}</button>`:''}</div>
   ${d.phase==='ask'&&r&&r.first?'<p class="muted" style="font-size:14px;margin:10px 0 0">Ещё одна попытка — скажите фразу так, как только что услышали.</p>':''}</div>`;
   refreshDrillMic();
   if(d.phase==='ask')setTimeout(()=>$('#drillIn')?.focus({preventScroll:true}),50);
@@ -2453,6 +2453,7 @@ $('#drillBox').addEventListener('click',e=>{
     if(d.phase!=='ask')return;
     startDict('drill');refreshDrillMic();drillNote('Слушаю… нажмите микрофон ещё раз, когда закончите');return;
   }
+  if(e.target.closest('#drillPass')){if(dictActive&&dictTarget==='drill')DICT.stop().catch(()=>{});const p=d.res[d.i];d.res[d.i]=p?.first?{...p,v:p.first}:{v:'pass',ans:'',note:''};d.i++;if(d.i>=d.items.length)finishDrill();else{d.phase='ask';renderDrill()}return}
   if(e.target.closest('#drillSkip')){const p=d.res[d.i];d.res[d.i]={v:'skip',ans:'',note:'',first:p?.first||'skip'};d.phase='shown';if(!p?.first)applyBox(d.items[d.i],'wrong');renderDrill();return}
   if(e.target.closest('#drillRetryItem')){const r=d.res[d.i];d.res[d.i]={first:r.first||r.v,ans:''};d.phase='ask';renderDrill();return}
   if(e.target.closest('#drillNext')){d.i++;if(d.i>=d.items.length)finishDrill();else{d.phase='ask';renderDrill()}return}
